@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="alabaster">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRGMNT° — Programmatic Fragment.com Execution & Telemetry Protocol</title>
+  <meta name="description" content="Deterministic REST & WebSocket execution engine for Fragment.com on TON Mainnet. Settle Telegram Stars, Premium subscriptions, TON Ads, collectible usernames, and +888 numbers with zero-custody W5R1 signing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- PRECISION DRAFTING TOP CHROME -->
+  <header class="studio-topbar" role="banner">
+    <a href="#hero" class="topbar-brand" id="brandHomeLink">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <polygon points="12,1.5 21,7.5 18.5,20.5 5.5,20.5 3,7.5" />
+          <line x1="12" y1="1.5" x2="12" y2="20.5" stroke="var(--brass)" />
+          <polyline points="3,7.5 12,11.5 21,7.5" stroke="var(--brass)" />
+        </svg>
+      </span>
+      <span class="brand-wordmark">FRGMNT<span class="brand-degree">°</span></span>
+      <span class="brand-rev">v2.4</span>
+    </a>
+
+    <nav class="topbar-nav" aria-label="Primary sections">
+      <a href="#primitives" class="nav-link"><span class="nav-idx">01</span>Primitives</a>
+      <a href="#workbench" class="nav-link"><span class="nav-idx">02</span>Workbench</a>
+      <a href="#architecture" class="nav-link"><span class="nav-idx">03</span>Security</a>
+      <a href="#auctions" class="nav-link"><span class="nav-idx">04</span>Auctions</a>
+      <a href="#ledger" class="nav-link"><span class="nav-idx">05</span>Fees</a>
+    </nav>
+
+    <div class="topbar-telemetry" aria-live="polite">
+      <span class="telemetry-jewel" aria-hidden="true"></span>
+      <span>TON <strong class="telemetry-seqno" id="liveSeqno">#44,918,204</strong></span>
+      <span id="liveLatency">382ms</span>
+    </div>
+
+    <div class="topbar-controls">
+      <button type="button" class="ctrl-btn" id="themeToggleBtn" title="Switch architectural studio lighting">
+        <span class="theme-swatch" aria-hidden="true"></span>
+        <span id="themeLabel">Alabaster</span>
+      </button>
+      <button type="button" class="ctrl-btn" id="cmdPaletteBtn" title="Open Command Palette">
+        <span>⌘K</span>
+      </button>
+      <button type="button" class="ctrl-btn ctrl-btn-cta" id="openMintScrollBtn">
+        Mint Key ↗
+      </button>
+    </div>
+  </header>
+
+  <!-- LEFT ARCHITECTURAL CALIBRATION RAIL -->
+  <aside class="caliper-rail" aria-hidden="true">
+    <div class="rail-chapter">PLATE <strong id="railChapter">I / V</strong></div>
+    <div class="rail-gauge">
+      <div class="rail-gauge-fill" id="railGaugeFill"></div>
+    </div>
+    <div class="rail-coords" id="railCoords">X:0000 Y:0000</div>
+  </aside>
+
+  <main class="atelier-main">
+
+    <!-- ====================================================================
+         ACT I — THE SCULPTURAL HERO
+         ==================================================================== -->
+    <section class="hero-plate" id="hero">
+      <div class="hero-editorial">
+        <div class="hero-content">
+          <div class="hero-plate-label">
+            <span>SPECIMEN 00</span>
+            <span class="hero-plate-rule"></span>
+            <span>TON MAINNET · FRAGMENT EXECUTION LAYER</span>
+          </div>
+
+          <h1 class="hero-headline">
+            <span class="hl-line">SETTLE</span>
+            <span class="hl-line"><span class="hl-serif">Fragment</span> ASSETS</span>
+            <span class="hl-line">AT SCALE<span class="hl-period">.</span></span>
+          </h1>
+
+          <p class="hero-lead">
+            Settle <strong>Telegram Stars</strong>, <strong>Premium grants</strong>, <strong>TON Ads top-ups</strong>, and <strong>collectible auction bids</strong> through one deterministic REST &amp; WebSocket protocol. Zero custodial exposure — transactions sign locally on W5R1.
+          </p>
+
+          <!-- LIVE HERO QUICK-DISPATCH INSTRUMENT -->
+          <div class="hero-dispatch reg-corners">
+            <div class="dispatch-eyebrow">
+              <span>LIVE SANDBOX DISPATCH · POST /API/V2/STARS/DISPATCH</span>
+              <span id="heroRateBadge">1 ★ = 0.002768 TON</span>
+            </div>
+            <form class="dispatch-form" id="heroDispatchForm">
+              <div class="dispatch-input-wrap">
+                <span class="dispatch-prefix">@</span>
+                <input
+                  type="text"
+                  id="heroRecipient"
+                  class="dispatch-input"
+                  value="durov"
+                  placeholder="username"
+                  aria-label="Telegram recipient username"
+                  autocomplete="off"
+                />
+              </div>
+              <select id="heroProduct" class="dispatch-select" aria-label="Fragment product">
+                <option value="stars">STARS · 500 ★</option>
+                <option value="premium">PREMIUM · 6 MO</option>
+                <option value="ton">TON · 25 TON</option>
+              </select>
+              <select id="heroSigning" class="dispatch-select" aria-label="Signing mode">
+                <option value="LOCAL_W5R1">W5R1 · 0%</option>
+                <option value="MANAGED_RELAY">RELAY · 0.25%</option>
+              </select>
+              <button type="submit" class="dispatch-submit" id="heroDispatchBtn">
+                Simulate ↗
+              </button>
+            </form>
+            <div class="dispatch-receipt" id="heroReceipt" aria-live="polite"></div>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#workbench" class="btn-editorial">Open Live Workbench →</a>
+            <a href="#primitives" class="btn-editorial btn-editorial-ghost">Inspect 05 Primitives ↘</a>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-cell">
+            <div class="metric-val">0.00<span class="unit">%</span></div>
+            <div class="metric-label">Self-Custody KYC Protocol Fee</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">3.8<span class="unit">s</span></div>
+            <div class="metric-label">Median TON Block Finality</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">99.98<span class="unit">%</span></div>
+            <div class="metric-label">Idempotent Settlement SLA</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE 3D RAY-FACETED FRAGMENT CRYSTAL CHAMBER -->
+      <div class="hero-chamber" aria-label="Interactive 3D Fragment Crystal Specimen">
+        <div class="chamber-stage" id="chamberStage">
+          <canvas id="prismCanvas"></canvas>
+          <div class="chamber-hud">
+            <div class="hud-row">
+              <div class="hud-readout">OBJECT // <strong>SHARD-W5R1</strong></div>
+              <div class="hud-readout" id="prismAngles">AZ 024° · EL 18°</div>
+            </div>
+            <div class="hud-pin-group">
+              <div class="hud-pin">
+                <span>VERTEX 01</span>
+                STARS · 50–1,000,000
+              </div>
+              <div class="hud-pin">
+                <span>VERTEX 04</span>
+                W5R1 · ED25519 BOC
+              </div>
+            </div>
+            <div class="hud-row">
+              <div class="hud-readout">SIGNER // <strong>LOCAL ENCLAVE</strong></div>
+              <div class="hud-readout" id="prismStateText">STATE // <strong>NOMINAL</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="chamber-bezel">
+          <div class="bezel-modes" role="group" aria-label="3D Prism render mode">
+            <button type="button" class="bezel-btn is-active" data-prism-mode="solid">Solid</button>
+            <button type="button" class="bezel-btn" data-prism-mode="wire">Wireframe</button>
+            <button type="button" class="bezel-btn" data-prism-mode="cleave">Cleave</button>
+          </div>
+          <span class="bezel-hint">Drag crystal to inspect · Dispatch fractures facets</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ACT II — THE MECHANICAL SPECIMEN VAULT (FIVE FRAGMENT PRIMITIVES)
+         ==================================================================== -->
+    <section class="section-plate" id="primitives">
+      <div class="plate-header">
+        <div class="plate-index">
+          <span class="idx-num">PLATE 01</span>
+          <span>FIVE CORE PRIMITIVES</span>
+        </div>
+        <h2 class="plate-title">Mechanical <em>Specimen</em> Vault</h2>
+        <p class="plate-note">Select any vertical monolith blade to expand its live pricing instrument, endpoint contract, and settlement mechanics.</p>
+      </div>
+
+      <div class="vault-accordion" id="vaultAccordion">
+
+        <!-- BLADE 01: TELEGRAM STARS -->
+        <article class="vault-blade is-open" data-blade="stars">
+          <div class="blade-spine">
+            <span class="spine-num">01</span>
+            <span class="spine-label">Telegram Stars</span>
+            <span class="spine-dot"></span>
+          </div>
+          <div class="blade-body">
+            <div>
+              <div class="blade-top">
+                <span class="endpoint-tag"><span class="http-verb">POST</span> /api/v2/stars/dispatch</span>
+                <span class="blade-sla">FINALITY ~3.8s · IDEMPOTENT</span>
+              </div>
+              <h3 class="blade-heading">Instant <em>Telegram Stars</em> Wholesale Dispatch</h3>
+              <p class="blade-desc">Deliver 50 to 1,000,000 Stars directly to any Telegram handle or bot wallet without manual Fragment UI steps. Supports local W5R1 BOC signing or zero-KYC managed liquidity routing.</p>
+
+              <div class="blade-instrument">
+                <div class="instrument-row">
+                  <span class="instrument-label">Live Stars Settlement Calculator</span>
+                  <span class="instrument-big" id="calcStarsQty">2,500 ★</span>
+                </div>
+                <input type="range" id="calcStarsRange" class="atelier-range" min="50" max="50000" step="50" value="2500" aria-label="Stars quantity slider" />
+                <div class="instrument-grid">
+                  <div>
+                    <div class="inst-stat-label">TON Subtotal</div>
+                    <div class="inst-stat-val" id="calcStarsTon">6.9188 TON</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Local KYC Fee (0%)</div>
+                    <div class="inst-stat-val is-accent">0.0000 TON</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Relay Fee (0.25%)</div>
+                    <div class="inst-stat-val" id="calcStarsRelayFee">0.0173 TON</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="blade-footer">
+              <div class="blade-specs">
+                <span>ASSETS: <strong>TON / USDT / GRAM</strong></span>
+                <span>RETRY SAFETY: <strong>IDEMPOTENCY-KEY</strong></span>
+              </div>
+              <button type="button" class="btn-editorial" data-load-wb="stars">Load in Workbench →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- BLADE 02: TELEGRAM PREMIUM -->
+        <article class="vault-blade" data-blade="premium">
+          <div class="blade-spine">
+            <span class="spine-num">02</span>
+            <span class="spine-label">Telegram Premium</span>
+            <span class="spine-dot"></span>
+          </div>
+          <div class="blade-body">
+            <div>
+              <div class="blade-top">
+                <span class="endpoint-tag"><span class="http-verb">POST</span> /api/v2/premium/grant</span>
+                <span class="blade-sla">3 / 6 / 12 MONTH TERMS</span>
+              </div>
+              <h3 class="blade-heading">Programmatic <em>Premium</em> Subscriptions</h3>
+              <p class="blade-desc">Activate 3, 6, or 12-month Telegram Premium grants for automated shops, SaaS rewards, or channel giveaways with custom signed gift notes and pre-flight eligibility checks.</p>
+
+              <div class="blade-instrument">
+                <div class="instrument-row">
+                  <span class="instrument-label">Select Subscription Term</span>
+                  <span class="instrument-big" id="premQuoteVal">2.95 TON</span>
+                </div>
+                <div class="tier-pills" id="premTierPills">
+                  <button type="button" class="tier-pill" data-months="3" data-ton="2.21" data-usd="$11.98">
+                    <small>QUARTERLY</small>
+                    <strong>3 Months</strong>
+                  </button>
+                  <button type="button" class="tier-pill is-selected" data-months="6" data-ton="2.95" data-usd="$15.99">
+                    <small>SEMI-ANNUAL</small>
+                    <strong>6 Months</strong>
+                  </button>
+                  <button type="button" class="tier-pill" data-months="12" data-ton="5.33" data-usd="$28.89">
+                    <small>ANNUAL</small>
+                    <strong>12 Months</strong>
+                  </button>
+                </div>
+                <div class="instrument-grid">
+                  <div>
+                    <div class="inst-stat-label">USD Reference</div>
+                    <div class="inst-stat-val" id="premUsdRef">$15.99</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Gift Message</div>
+                    <div class="inst-stat-val">UTF-8 Up to 256c</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Sender Privacy</div>
+                    <div class="inst-stat-val is-accent">Anonymous Option</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="blade-footer">
+              <div class="blade-specs">
+                <span>PRE-FLIGHT: <strong>ELIGIBILITY CHECK</strong></span>
+                <span>WEBHOOK: <strong>PREMIUM.ACTIVATED</strong></span>
+              </div>
+              <button type="button" class="btn-editorial" data-load-wb="premium">Load in Workbench →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- BLADE 03: TON ADS & TOP-UPS -->
+        <article class="vault-blade" data-blade="ton">
+          <div class="blade-spine">
+            <span class="spine-num">03</span>
+            <span class="spine-label">TON Top-Up & Ads</span>
+            <span class="spine-dot"></span>
+          </div>
+          <div class="blade-body">
+            <div>
+              <div class="blade-top">
+                <span class="endpoint-tag"><span class="http-verb">POST</span> /api/v2/ton/topup</span>
+                <span class="blade-sla">DIRECT USERNAME ROUTING</span>
+              </div>
+              <h3 class="blade-heading">Direct <em>TON Ads</em> &amp; Balance Settlement</h3>
+              <p class="blade-desc">Fund Telegram Ads campaign budgets or dispatch exact TON amounts directly to verified Fragment accounts with deterministic nonce management and reconciliation webhooks.</p>
+
+              <div class="blade-instrument">
+                <div class="instrument-row">
+                  <span class="instrument-label">Campaign / Top-Up Volume</span>
+                  <span class="instrument-big" id="calcTonQty">50 TON</span>
+                </div>
+                <input type="range" id="calcTonRange" class="atelier-range" min="1" max="2000" step="1" value="50" aria-label="TON top-up amount slider" />
+                <div class="instrument-grid">
+                  <div>
+                    <div class="inst-stat-label">USD Notional</div>
+                    <div class="inst-stat-val" id="calcTonUsd">$271.00</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Network Gas Est.</div>
+                    <div class="inst-stat-val">~0.0055 TON</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Settlement Path</div>
+                    <div class="inst-stat-val is-accent">W5R1 Batchable</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="blade-footer">
+              <div class="blade-specs">
+                <span>BATCHING: <strong>UP TO 255 OUTBOUND</strong></span>
+                <span>NONCE GUARD: <strong>LOCKED</strong></span>
+              </div>
+              <button type="button" class="btn-editorial" data-load-wb="ton">Load in Workbench →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- BLADE 04: COLLECTIBLE USERNAMES -->
+        <article class="vault-blade" data-blade="usernames">
+          <div class="blade-spine">
+            <span class="spine-num">04</span>
+            <span class="spine-label">Collectible Usernames</span>
+            <span class="spine-dot"></span>
+          </div>
+          <div class="blade-body">
+            <div>
+              <div class="blade-top">
+                <span class="endpoint-tag"><span class="http-verb verb-get">GET</span> /api/v2/auctions/search</span>
+                <span class="blade-sla">REAL-TIME WSS BID STREAM</span>
+              </div>
+              <h3 class="blade-heading">On-Chain <em>.t.me</em> Username Intelligence</h3>
+              <p class="blade-desc">Query live Fragment username auctions, monitor outbid events over sub-second WebSockets, inspect TON NFT ownership history, and build automated sniper or valuation engines.</p>
+
+              <div class="blade-instrument">
+                <div class="instrument-row">
+                  <span class="instrument-label">Instant Username Floor Probe</span>
+                  <span class="instrument-big" id="probeHandleOut">@vault · 14,800 TON</span>
+                </div>
+                <div style="display:flex; gap:10px; margin-bottom:14px;">
+                  <input type="text" id="probeHandleInput" class="dispatch-input" style="border:1px solid var(--hairline-strong); padding:10px 12px; background:var(--bg-elevated);" value="vault" placeholder="Type any handle (e.g. kinetic, oracle)" aria-label="Probe username handle" />
+                  <button type="button" class="dispatch-submit" id="probeHandleBtn">Probe ↗</button>
+                </div>
+                <div class="instrument-grid">
+                  <div>
+                    <div class="inst-stat-label">Auction Status</div>
+                    <div class="inst-stat-val is-accent" id="probeStatus">ACTIVE AUCTION</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Min Next Bid Step</div>
+                    <div class="inst-stat-val" id="probeStep">+740 TON</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Rarity Index</div>
+                    <div class="inst-stat-val" id="probeRarity">99.4 / 100</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="blade-footer">
+              <div class="blade-specs">
+                <span>STREAM: <strong>WSS://STREAM.FRGMNT.IO</strong></span>
+                <span>INDEX LAG: <strong>&lt; 180MS</strong></span>
+              </div>
+              <button type="button" class="btn-editorial" data-load-wb="auctions">Load in Workbench →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- BLADE 05: ANONYMOUS +888 NUMBERS -->
+        <article class="vault-blade" data-blade="numbers">
+          <div class="blade-spine">
+            <span class="spine-num">05</span>
+            <span class="spine-label">Anonymous +888</span>
+            <span class="spine-dot"></span>
+          </div>
+          <div class="blade-body">
+            <div>
+              <div class="blade-top">
+                <span class="endpoint-tag"><span class="http-verb verb-get">GET</span> /api/v2/auctions/search?category=numbers</span>
+                <span class="blade-sla">TON DNS &amp; NFT METADATA</span>
+              </div>
+              <h3 class="blade-heading">Anonymous <em>+888</em> Number Collectibles</h3>
+              <p class="blade-desc">Index scarce SIM-free Telegram registration numbers on TON. Filter by repeating-digit symmetry, palindrome patterns, floor spread, and instant buyout liquidity via REST or GraphQL.</p>
+
+              <div class="blade-instrument">
+                <div class="instrument-row">
+                  <span class="instrument-label">Featured Symmetry Lot</span>
+                  <span class="instrument-big">+888 0888 4400</span>
+                </div>
+                <div class="instrument-grid">
+                  <div>
+                    <div class="inst-stat-label">Current Bid</div>
+                    <div class="inst-stat-val">6,420 TON</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">Pattern Class</div>
+                    <div class="inst-stat-val is-accent">Quad-Eight Repeat</div>
+                  </div>
+                  <div>
+                    <div class="inst-stat-label">On-Chain Custodians</div>
+                    <div class="inst-stat-val">Verified TON NFT</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="blade-footer">
+              <div class="blade-specs">
+                <span>FILTERS: <strong>REGEX &amp; SYMMETRY</strong></span>
+                <span>ALERTS: <strong>HMAC WEBHOOKS</strong></span>
+              </div>
+              <button type="button" class="btn-editorial" data-load-wb="resolve">Inspect Recipient API →</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ACT III — LIVE API WORKBENCH & CRYPTOGRAPHIC PIPELINE
+         ==================================================================== -->
+    <section class="section-plate" id="workbench">
+      <div class="plate-header">
+        <div class="plate-index">
+          <span class="idx-num">PLATE 02</span>
+          <span>EXECUTION CHAMBER</span>
+        </div>
+        <h2 class="plate-title">Live API <em>Workbench</em></h2>
+        <p class="plate-note">Every execution below calls the live Node.js Fragment v2 sandbox backend, generates deterministic W5R1 BOC hashes, and updates the live ledger tape.</p>
+      </div>
+
+      <div class="workbench-shell">
+        <div class="workbench-tabs" role="tablist" aria-label="Fragment API endpoints">
+          <button type="button" class="wb-tab is-active" data-wb-endpoint="stars" role="tab">POST /stars/dispatch</button>
+          <button type="button" class="wb-tab" data-wb-endpoint="premium" role="tab">POST /premium/grant</button>
+          <button type="button" class="wb-tab" data-wb-endpoint="ton" role="tab">POST /ton/topup</button>
+          <button type="button" class="wb-tab" data-wb-endpoint="resolve" role="tab">POST /recipient/resolve</button>
+          <button type="button" class="wb-tab" data-wb-endpoint="auctions" role="tab">GET /auctions/search</button>
+        </div>
+
+        <div class="workbench-grid">
+          <!-- COLUMN A: REQUEST CONSTRUCTOR -->
+          <div class="wb-col">
+            <div class="wb-col-title">
+              <span>01 // REQUEST CONSTRUCTOR</span>
+              <span id="wbAuthBadge">AUTH: SANDBOX</span>
+            </div>
+
+            <div class="wb-field-grid">
+              <div class="wb-field" id="wbRecipientWrap">
+                <label for="wbRecipient">Recipient / Query</label>
+                <input type="text" id="wbRecipient" class="wb-input" value="@durov" />
+              </div>
+
+              <div class="wb-field" id="wbQuantityWrap">
+                <label for="wbQuantity" id="wbQuantityLabel">Stars Quantity</label>
+                <input type="number" id="wbQuantity" class="wb-input" value="1000" min="1" max="1000000" />
+              </div>
+
+              <div class="wb-field" id="wbAssetWrap">
+                <label for="wbAsset">Payment Asset</label>
+                <select id="wbAsset" class="wb-select">
+                  <option value="TON">TON (Native)</option>
+                  <option value="USDT">USDT (Jetton)</option>
+                  <option value="GRAM">GRAM (Jetton)</option>
+                </select>
+              </div>
+
+              <div class="wb-field" id="wbSigningWrap">
+                <label for="wbSigning">Signing Mode</label>
+                <select id="wbSigning" class="wb-select">
+                  <option value="LOCAL_W5R1">LOCAL_W5R1 (0.00%)</option>
+                  <option value="MANAGED_RELAY">MANAGED_RELAY (0.25%)</option>
+                </select>
+              </div>
+
+              <div class="wb-field is-full" id="wbIdemWrap">
+                <label for="wbIdemKey">Idempotency-Key Header (Prevents Double-Charge)</label>
+                <div class="idem-row">
+                  <input type="text" id="wbIdemKey" class="wb-input" value="ord_2026_88a41f" />
+                  <button type="button" class="idem-regen" id="wbRegenIdem">New Key ↻</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sdk-bar">
+              <div class="sdk-langs" role="group" aria-label="SDK Code Language">
+                <button type="button" class="sdk-lang is-active" data-lang="curl">cURL</button>
+                <button type="button" class="sdk-lang" data-lang="python">Python</button>
+                <button type="button" class="sdk-lang" data-lang="ts">TypeScript</button>
+                <button type="button" class="sdk-lang" data-lang="go">Go</button>
+              </div>
+              <button type="button" class="copy-mini" id="copyCodeBtn">Copy Snippet</button>
+            </div>
+
+            <pre class="code-plate" id="wbCodeSnippet"></pre>
+
+            <button type="button" class="wb-execute" id="wbExecuteBtn">
+              <span>Execute Live API Request</span>
+              <span>⏎</span>
+            </button>
+          </div>
+
+          <!-- COLUMN B: CRYPTOGRAPHIC PIPELINE -->
+          <div class="wb-col pipeline-col">
+            <div class="wb-col-title">
+              <span>02 // PIPELINE</span>
+              <span>5 STAGES</span>
+            </div>
+
+            <div class="pipeline-steps" id="pipelineSteps">
+              <div class="pipe-node" data-step="0">
+                <span class="pipe-diamond"></span>
+                <div class="pipe-title">01 · RESOLVE</div>
+                <div class="pipe-sub">Handle → Fragment hash</div>
+                <div class="pipe-ms" data-ms>—</div>
+              </div>
+              <div class="pipe-node" data-step="1">
+                <span class="pipe-diamond"></span>
+                <div class="pipe-title">02 · QUOTE LOCK</div>
+                <div class="pipe-sub">Deterministic TON rate</div>
+                <div class="pipe-ms" data-ms>—</div>
+              </div>
+              <div class="pipe-node" data-step="2">
+                <span class="pipe-diamond"></span>
+                <div class="pipe-title">03 · SIGN BOC</div>
+                <div class="pipe-sub">Ed25519 W5R1 payload</div>
+                <div class="pipe-ms" data-ms>—</div>
+              </div>
+              <div class="pipe-node" data-step="3">
+                <span class="pipe-diamond"></span>
+                <div class="pipe-title">04 · BROADCAST</div>
+                <div class="pipe-sub">TON Masterchain relay</div>
+                <div class="pipe-ms" data-ms>—</div>
+              </div>
+              <div class="pipe-node" data-step="4">
+                <span class="pipe-diamond"></span>
+                <div class="pipe-title">05 · WEBHOOK</div>
+                <div class="pipe-sub">HMAC-SHA256 dispatch</div>
+                <div class="pipe-ms" data-ms>—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUMN C: LIVE RESPONSE -->
+          <div class="wb-col">
+            <div class="wb-col-title">
+              <span>03 // LIVE SERVER RESPONSE</span>
+              <div class="response-meta">
+                <span class="status-badge" id="wbStatusCode">READY</span>
+                <span id="wbResponseMs">—</span>
+                <button type="button" class="copy-mini" id="copyRespBtn">Copy JSON</button>
+              </div>
+            </div>
+
+            <pre class="response-pre" id="wbResponseOut"></pre>
+          </div>
+        </div>
+
+        <!-- LIVE SESSION LEDGER TAPE -->
+        <div class="ledger-ticker">
+          <span class="ledger-ticker-label">● LIVE SETTLEMENT TAPE</span>
+          <div class="ledger-items" id="liveLedgerTape"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ACT IV — ZERO-CUSTODY ARCHITECTURE FOLIO + BESPOKE STUDIO ARTWORK
+         ==================================================================== -->
+    <section class="section-plate" id="architecture">
+      <div class="plate-header">
+        <div class="plate-index">
+          <span class="idx-num">PLATE 03</span>
+          <span>CRYPTOGRAPHIC SECURITY</span>
+        </div>
+        <h2 class="plate-title">Zero-Custody <em>Horology</em></h2>
+        <p class="plate-note">Engineered like a mechanical escapement: private keys never leave your infrastructure in Local W5R1 mode, while idempotency keys guard every order against duplicate debits.</p>
+      </div>
+
+      <div class="architecture-grid">
+        <div class="arch-gallery">
+          <figure class="specimen-frame" style="margin:0;">
+            <div class="specimen-frame-img">
+              <img src="./assets/monolith.jpg" alt="Smoked obsidian geometric crystal monolith with brushed brass inlay on travertine stone" loading="lazy" />
+            </div>
+            <figcaption class="specimen-caption">
+              <span>FIG. 01 // <strong>MONOLITH SIGNING BOUNDARY</strong></span>
+              <span>ED25519 · ISOLATED</span>
+            </figcaption>
+          </figure>
+
+          <figure class="specimen-frame" style="margin:0;">
+            <div class="specimen-frame-img">
+              <img src="./assets/mechanism.jpg" alt="Bead-blasted titanium watchmaking mechanical bridge with brass gears and sapphire prism" loading="lazy" />
+            </div>
+            <figcaption class="specimen-caption">
+              <span>FIG. 02 // <strong>DETERMINISTIC NONCE ESCAPEMENT</strong></span>
+              <span>W5R1 · SEQNO LOCKED</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="arch-dossier">
+          <div>
+            <div class="mode-switch-bar" role="tablist" aria-label="Custody mode comparison">
+              <button type="button" class="mode-switch-btn is-active" data-arch-mode="local" role="tab">
+                <small>MODE A · 0.00% PROTOCOL FEE</small>
+                <strong>Local Air-Gapped W5R1</strong>
+              </button>
+              <button type="button" class="mode-switch-btn" data-arch-mode="relay" role="tab">
+                <small>MODE B · 0.25% FEE · NO KYC</small>
+                <strong>Managed Liquidity Relay</strong>
+              </button>
+            </div>
+
+            <div class="schematic-box" style="margin-top:22px;">
+              <div class="schematic-title" id="archSchematicTitle">DATA BOUNDARY // YOUR SEED NEVER CROSSES THE WIRE</div>
+
+              <div class="flow-track" id="archFlowTrack">
+                <div class="flow-node">
+                  <strong>01 · YOUR BACKEND</strong>
+                  <span id="archStep1">Holds 24-word seed locally. Signs exact W5R1 BOC payload via open-source SDK.</span>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                  <strong>02 · FRGMNT ROUTER</strong>
+                  <span id="archStep2">Verifies recipient hash, locks Fragment session quote, broadcasts signed BOC only.</span>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                  <strong>03 · TON MAINNET</strong>
+                  <span id="archStep3">Executes atomic settlement &amp; returns verified masterchain tx_hash in ~3.8s.</span>
+                </div>
+              </div>
+
+              <ul class="guarantee-list" id="archGuarantees">
+                <li>
+                  <strong>Zero Seed Custody</strong>
+                  <span>Our servers never receive, log, or cache your TON mnemonic. Only pre-signed Bag-of-Cells (BOC) bytes transit HTTPS.</span>
+                </li>
+                <li>
+                  <strong>Idempotency Lock</strong>
+                  <span>Pass a stable <code>Idempotency-Key</code> per shop order. Network timeouts replay the exact receipt without double-charging.</span>
+                </li>
+                <li>
+                  <strong>Reconciliation State</strong>
+                  <span>Ambiguous chain delays enter <code>reconciliation_required</code> rather than blindly re-issuing funds — protecting your float.</span>
+                </li>
+                <li>
+                  <strong>Fernet + HMAC</strong>
+                  <span>Session cookies are encrypted at rest with rotating AES-128 Fernet envelopes; every webhook carries HMAC-SHA256 verification.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--hairline); padding-top:20px; flex-wrap:wrap; gap:12px;">
+            <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-muted);">OPEN-SOURCE SIGNER VERIFIABLE IN PYTHON, TS &amp; RUST</span>
+            <a href="#workbench" class="btn-editorial">Test Signing Pipeline →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ACT V — COLLECTIBLE AUCTION TELEMETRY BOARD
+         ==================================================================== -->
+    <section class="section-plate" id="auctions">
+      <div class="plate-header">
+        <div class="plate-index">
+          <span class="idx-num">PLATE 04</span>
+          <span>ON-CHAIN ORDERBOOK</span>
+        </div>
+        <h2 class="plate-title">Collectible <em>Telemetry</em> Ledger</h2>
+        <p class="plate-note">Search any Fragment username, +888 number, or collectible gift. Click any row to inspect live bid velocity and copy its WebSocket watcher payload.</p>
+      </div>
+
+      <div class="auctions-controls">
+        <div class="auction-filters" role="group" aria-label="Filter collectibles by category">
+          <button type="button" class="filter-tab is-active" data-cat="all">All Lots</button>
+          <button type="button" class="filter-tab" data-cat="usernames">Usernames</button>
+          <button type="button" class="filter-tab" data-cat="numbers">+888 Numbers</button>
+          <button type="button" class="filter-tab" data-cat="gifts">Gifts</button>
+          <button type="button" class="filter-tab" data-cat="stars">Stars OTC</button>
+        </div>
+        <div class="auction-search-wrap">
+          <span style="font-family:var(--font-mono); color:var(--brass); font-size:0.85rem;">⌕</span>
+          <input type="search" id="auctionSearchInput" class="auction-search" placeholder="Search @handle, +888, or type any new handle…" aria-label="Search Fragment auctions" />
+        </div>
+      </div>
+
+      <div class="orderbook-wrap">
+        <table class="orderbook-table">
+          <thead>
+            <tr>
+              <th>Specimen</th>
+              <th>Status</th>
+              <th>Current Bid / Price</th>
+              <th>Min Step</th>
+              <th>Bid Velocity</th>
+              <th>Rarity</th>
+              <th>Ends In</th>
+            </tr>
+          </thead>
+          <tbody id="auctionTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ACT VI — FEE LEDGER & INSTANT API KEY MINTING
+         ==================================================================== -->
+    <section class="section-plate" id="ledger">
+      <div class="plate-header">
+        <div class="plate-index">
+          <span class="idx-num">PLATE 05</span>
+          <span>TRANSPARENT ECONOMICS</span>
+        </div>
+        <h2 class="plate-title">Fee Ledger &amp; <em>Key</em> Foundry</h2>
+        <p class="plate-note">Model your exact monthly Stars throughput cost and mint a live scoped sandbox API key to authenticate directly inside the Workbench above.</p>
+      </div>
+
+      <div class="ledger-grid">
+        <div class="ledger-architect">
+          <div class="volume-display">
+            <div>
+              <div class="instrument-label" style="margin-bottom:6px;">Projected Monthly Stars Throughput</div>
+              <div class="volume-num" id="volStarsDisplay">500,000 <span>★ / mo</span></div>
+            </div>
+            <div style="text-align:right; font-family:var(--font-mono); font-size:0.8rem; color:var(--ink-muted);">
+              Notional Volume: <strong id="volUsdDisplay" style="color:var(--ink);">$7,500 / mo</strong>
+            </div>
+          </div>
+
+          <input type="range" id="volSlider" class="atelier-range" min="10000" max="5000000" step="10000" value="500000" aria-label="Monthly Stars throughput slider" />
+
+          <div class="fee-cards">
+            <div class="fee-col">
+              <div>
+                <div class="fee-col-kicker">SELF-CUSTODY</div>
+                <h3>Local W5R1</h3>
+                <div class="fee-rate">0.00%</div>
+                <p style="font-size:0.84rem; color:var(--ink-secondary); margin:0;">Use your own KYC Fragment session &amp; local wallet signer. Zero markup forever.</p>
+              </div>
+              <div class="fee-calc-line">
+                MONTHLY PROTOCOL FEE
+                <strong style="color:var(--emerald);">$0.00 / mo</strong>
+              </div>
+            </div>
+
+            <div class="fee-col is-featured">
+              <div>
+                <div class="fee-col-kicker">TURNKEY LIQUIDITY</div>
+                <h3>Managed Relay</h3>
+                <div class="fee-rate">0.25%</div>
+                <p style="font-size:0.84rem; color:var(--ink-on-chamber-muted); margin:0;">Zero KYC setup required. Instant TON / USDT / GRAM settlement with 99.98% SLA.</p>
+              </div>
+              <div class="fee-calc-line">
+                EST. MONTHLY FEE
+                <strong id="feeRelayMonthly">$18.75 / mo</strong>
+              </div>
+            </div>
+
+            <div class="fee-col">
+              <div>
+                <div class="fee-col-kicker">INSTITUTIONAL</div>
+                <h3>Dedicated Node</h3>
+                <div class="fee-rate">Custom</div>
+                <p style="font-size:0.84rem; color:var(--ink-secondary); margin:0;">Private TON liteserver cluster, 1,200 req/s ceiling, and dedicated OTC Stars desk.</p>
+              </div>
+              <div class="fee-calc-line">
+                THROUGHPUT CEILING
+                <strong id="feeRpsTier">300 → 1,200 RPS</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE API KEY MINTER -->
+        <div class="mint-panel" id="mintPanel">
+          <div>
+            <div class="instrument-label" style="color:var(--brass); margin-bottom:10px;">POST /API/V2/KEYS/MINT</div>
+            <h3>Mint a Live <em>Sandbox</em> Credential</h3>
+            <p style="font-size:0.9rem; color:var(--ink-secondary); margin:0 0 18px;">
+              Generate a scoped credential directly from the running backend. Once minted, it automatically authenticates your live Workbench requests.
+            </p>
+
+            <div class="wb-field" style="margin-bottom:12px;">
+              <label for="mintLabelInput" style="color:var(--ink-muted);">Key Label</label>
+              <input type="text" id="mintLabelInput" class="dispatch-input" style="border:1px solid var(--hairline-strong); background:var(--bg-elevated); padding:10px 12px;" value="Production Stars Bot" />
+            </div>
+
+            <div class="scope-checks">
+              <label class="scope-chip"><input type="checkbox" value="stars:write" checked /> stars:write</label>
+              <label class="scope-chip"><input type="checkbox" value="premium:write" checked /> premium:write</label>
+              <label class="scope-chip"><input type="checkbox" value="auctions:read" checked /> auctions:read</label>
+              <label class="scope-chip"><input type="checkbox" value="webhooks:manage" checked /> webhooks:manage</label>
+            </div>
+
+            <button type="button" class="dispatch-submit" id="mintKeyBtn" style="width:100%; padding:14px 20px;">
+              Mint Live API Key ↗
+            </button>
+          </div>
+
+          <div class="minted-key-output" id="mintedKeyOutput" aria-live="polite">
+            <span style="font-size:0.65rem; letter-spacing:0.12em; color:var(--ink-on-chamber-muted);">CREDENTIAL ACTIVE &amp; INJECTED INTO WORKBENCH</span>
+            <div class="key-value-line">
+              <span id="mintedKeyValue"></span>
+              <button type="button" class="copy-mini" id="copyMintedKeyBtn">Copy</button>
+            </div>
+            <span id="mintedKeyMeta" style="font-size:0.68rem; color:var(--ink-on-chamber-muted);"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ACT VII — ARCHITECTURAL COLOPHON FOOTER
+         ==================================================================== -->
+    <footer class="studio-footer">
+      <div class="footer-top">
+        <div class="footer-cell">
+          <h4 class="footer-heading">Protocol Identity</h4>
+          <p style="margin:0 0 16px; font-size:0.9rem; color:var(--ink-secondary); max-width:290px;">
+            FRGMNT° is an independent programmatic execution and telemetry layer built for Fragment.com workflows on the TON blockchain.
+          </p>
+          <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-muted);">
+            UTC CLOCK // <strong id="footerUtcClock" style="color:var(--ink);">00:00:00 UTC</strong>
+          </div>
+        </div>
+
+        <div class="footer-cell">
+          <h4 class="footer-heading">API Surfaces</h4>
+          <ul class="footer-links">
+            <li><a href="#workbench" data-load-wb="stars">Stars Dispatch v2</a></li>
+            <li><a href="#workbench" data-load-wb="premium">Premium Grants v2</a></li>
+            <li><a href="#workbench" data-load-wb="ton">TON Ads Top-Up</a></li>
+            <li><a href="#auctions">Collectibles Orderbook</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-cell">
+          <h4 class="footer-heading">Engineering</h4>
+          <ul class="footer-links">
+            <li><a href="#architecture">W5R1 Local Signer</a></li>
+            <li><a href="#architecture">Idempotency Guarantees</a></li>
+            <li><a href="#ledger">Transparent Fee Ledger</a></li>
+            <li><a href="#mintPanel">Sandbox Key Foundry</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-cell">
+          <h4 class="footer-heading">Subsystem Telemetry</h4>
+          <div class="subsystem-row"><span>REST GATEWAY</span><span class="subsystem-ok">OPERATIONAL</span></div>
+          <div class="subsystem-row"><span>WSS STREAM</span><span class="subsystem-ok">OPERATIONAL</span></div>
+          <div class="subsystem-row"><span>TON LITESERVER</span><span class="subsystem-ok">382ms AVG</span></div>
+          <div class="subsystem-row"><span>WEBHOOK RELAY</span><span class="subsystem-ok">99.98% SLA</span></div>
+        </div>
+      </div>
+
+      <div class="footer-monument">
+        <div class="monument-word">FRGMNT<span>°</span></div>
+      </div>
+
+      <div class="footer-legal">
+        <span>© 2026 FRGMNT PROTOCOL ATELIER · BUILT FOR TON MAINNET</span>
+        <span>SWISS ARCHIVAL DESIGN SYSTEM · PRESS ⌘K FOR COMMANDS</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- OVERLAY BACKDROP -->
+  <div class="overlay-backdrop" id="overlayBackdrop"></div>
+
+  <!-- SLIDE-OVER COLLECTIBLE SPECIMEN DRAWER -->
+  <aside class="specimen-drawer" id="specimenDrawer" aria-hidden="true" aria-label="Auction specimen details">
+    <div class="drawer-header">
+      <span style="font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.12em; color:var(--brass);">SPECIMEN DOSSIER</span>
+      <button type="button" class="drawer-close" id="drawerCloseBtn">ESC ✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- ⌘K COMMAND PALETTE MODAL -->
+  <div class="cmd-modal" id="cmdModal" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="cmd-input-wrap">
+      <span style="font-family:var(--font-mono); color:var(--brass-bright);">⌘</span>
+      <input type="text" id="cmdInput" class="cmd-input" placeholder="Jump to endpoint, toggle studio theme, or mint API key…" autocomplete="off" />
+      <span style="font-family:var(--font-mono); font-size:0.65rem; color:var(--ink-on-chamber-muted);">ESC</span>
+    </div>
+    <ul class="cmd-list" id="cmdList"></ul>
+  </div>
+
+  <!-- TOAST -->
+  <div class="atelier-toast" id="atelierToast" role="status" aria-live="polite"></div>
+
+  <script src="./sandbox-api.js"></script>
+  <script src="./prism3d.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

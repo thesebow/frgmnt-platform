@@ -1,0 +1,13 @@
+{
+  "name": "frgmnt-api-platform",
+  "version": "2.4.0",
+  "description": "FRGMNT — Precision Telemetry & Execution Protocol for Fragment.com on TON Mainnet",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
