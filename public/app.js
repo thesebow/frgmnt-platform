@@ -1,36 +1,39 @@
 /* ==========================================================================
-   FRGMNT° — INTERACTIVE FRAGMENT API PLATFORM APPLICATION LOGIC
-   Connects every architectural instrument to the live Node.js /api/v2 server
+   FRAGMENT API — TELEGRAM-STYLE INTERACTIVE CLIENT LOGIC
+   Zero heavy animation loops · IntersectionObserver scroll spy · 60fps UI
    ========================================================================== */
 
 (function () {
   const state = {
-    theme: 'alabaster',
+    theme: 'day',
+    simProduct: 'stars',
+    simValue: 500,
+    simSigning: 'LOCAL_W5R1',
     activeEndpoint: 'stars',
     activeLang: 'curl',
     apiKey: 'frg_live_sandbox_demo_key_94a2',
-    auctionCategory: 'all',
-    auctionQuery: '',
+    marketCategory: 'all',
+    marketQuery: '',
     lastResponseJson: '',
     rates: {
       ton_usd: 5.42,
       star_usd: 0.015,
-      star_ton: 0.002768
+      star_ton: 0.002768,
+      premium_ton: { '3': 2.21, '6': 2.95, '12': 5.33 }
     }
   };
 
-  // --- UTILITIES ---
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   let toastTimer = null;
   function showToast(msg) {
-    const el = $('#atelierToast');
+    const el = $('#tgToast');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('is-visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2600);
+    toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2500);
   }
 
   function formatNumber(n) {
@@ -76,68 +79,64 @@
     }
   }
 
-  // --- 1. STUDIO THEME TOGGLE (ALABASTER ⇄ BASALT) ---
+  // --- 1. TELEGRAM DAY / NIGHT THEME & MOBILE MENU ---
   function toggleTheme() {
-    state.theme = state.theme === 'alabaster' ? 'basalt' : 'alabaster';
+    state.theme = state.theme === 'day' ? 'night' : 'day';
     document.documentElement.setAttribute('data-theme', state.theme);
-    const lbl = $('#themeLabel');
-    if (lbl) lbl.textContent = state.theme === 'alabaster' ? 'Alabaster' : 'Basalt';
-    showToast(`Studio lighting switched to ${state.theme.toUpperCase()}`);
+    const icon = $('#themeIcon');
+    if (icon) {
+      icon.innerHTML =
+        state.theme === 'night'
+          ? '<circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />';
+    }
+    showToast(state.theme === 'night' ? 'Telegram Night theme enabled' : 'Telegram Day theme enabled');
   }
 
   $('#themeToggleBtn')?.addEventListener('click', toggleTheme);
-  $('#openMintScrollBtn')?.addEventListener('click', () => {
-    $('#mintPanel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => $('#mintLabelInput')?.focus(), 500);
-  });
 
-  // --- 2. CALIBRATION RAIL, LIVE CLOCK & TON MAINNET TELEMETRY ---
-  const railFill = $('#railGaugeFill');
-  const railChapter = $('#railChapter');
-  const railCoords = $('#railCoords');
-
-  window.addEventListener('mousemove', (e) => {
-    if (!railCoords) return;
-    const x = String(Math.round(e.clientX)).padStart(4, '0');
-    const y = String(Math.round(e.clientY)).padStart(4, '0');
-    railCoords.textContent = `X:${x} Y:${y}`;
-  });
-
-  const chapterMap = [
-    { id: 'hero', roman: '0 / V' },
-    { id: 'primitives', roman: 'I / V' },
-    { id: 'workbench', roman: 'II / V' },
-    { id: 'architecture', roman: 'III / V' },
-    { id: 'auctions', roman: 'IV / V' },
-    { id: 'ledger', roman: 'V / V' }
-  ];
-
-  function updateScrollGauge() {
-    const docH = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
-    if (railFill) railFill.style.height = `${pct}%`;
-
-    const mid = window.scrollY + window.innerHeight * 0.35;
-    let activeId = 'hero';
-    for (const c of chapterMap) {
-      const el = document.getElementById(c.id);
-      if (el && el.offsetTop <= mid) activeId = c.id;
-    }
-    const found = chapterMap.find((c) => c.id === activeId);
-    if (railChapter && found) railChapter.textContent = found.roman;
-
-    $$('.nav-link').forEach((link) => {
-      link.classList.toggle('is-active', link.getAttribute('href') === `#${activeId}`);
-    });
+  const mobileBtn = $('#mobileMenuBtn');
+  const mobilePanel = $('#mobileNavPanel');
+  function closeMobileMenu() {
+    mobilePanel?.classList.remove('is-open');
+    mobileBtn?.setAttribute('aria-expanded', 'false');
   }
-  window.addEventListener('scroll', updateScrollGauge, { passive: true });
-  updateScrollGauge();
+  mobileBtn?.addEventListener('click', () => {
+    const open = mobilePanel.classList.toggle('is-open');
+    mobileBtn.setAttribute('aria-expanded', String(open));
+  });
+  $$('#mobileNavPanel a').forEach((link) => link.addEventListener('click', closeMobileMenu));
 
+  // Lightweight IntersectionObserver nav spy (zero scroll listener overhead)
+  const heroSection = $('.hero-section');
+  const sections = ['modules', 'playground', 'security', 'market', 'pricing']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          if (entry.target === heroSection) {
+            $$('.tg-nav a').forEach((a) => a.classList.remove('is-active'));
+          } else {
+            $$('.tg-nav a').forEach((a) => {
+              a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`);
+            });
+          }
+        });
+      },
+      { rootMargin: '-30% 0px -55% 0px' }
+    );
+    if (heroSection) obs.observe(heroSection);
+    sections.forEach((sec) => obs.observe(sec));
+  }
+
+  // Live UTC Clock & TON Mainnet Telemetry
   function updateUtcClock() {
     const el = $('#footerUtcClock');
-    if (el) {
-      el.textContent = new Date().toISOString().slice(11, 19) + ' UTC';
-    }
+    if (el) el.textContent = new Date().toISOString().slice(11, 19) + ' UTC';
   }
   updateUtcClock();
   setInterval(updateUtcClock, 1000);
@@ -147,42 +146,131 @@
       const { data } = await window.FRGMNT_API.request('/api/v2/status');
       if (data.ok) {
         const seqEl = $('#liveSeqno');
-        const latEl = $('#liveLatency');
         if (seqEl) seqEl.textContent = '#' + formatNumber(data.masterchain_seqno);
-        if (latEl) latEl.textContent = `${data.median_finality_ms}ms`;
         if (data.rates) {
-          state.rates = data.rates;
+          state.rates = { ...state.rates, ...data.rates };
           const badge = $('#heroRateBadge');
           if (badge) badge.textContent = `1 ★ = ${data.rates.star_ton} TON`;
+          renderSimQuote();
         }
       }
     } catch {
-      // Keep graceful baseline
+      // Keep baseline
     }
   }
   refreshStatus();
-  setInterval(refreshStatus, 4000);
+  setInterval(refreshStatus, 5000);
 
-  // --- 3. HERO QUICK-DISPATCH INSTRUMENT ---
+  // --- 2. HERO TELEGRAM × FRAGMENT BOT SIMULATOR ---
+  const SIM_PRESETS = {
+    stars: {
+      label: 'Select Stars Package',
+      items: [
+        { val: 50, text: '50 ★' },
+        { val: 500, text: '500 ★' },
+        { val: 2500, text: '2,500 ★' },
+        { val: 10000, text: '10K ★' }
+      ],
+      defaultVal: 500
+    },
+    premium: {
+      label: 'Select Premium Term',
+      items: [
+        { val: 3, text: '3 Months' },
+        { val: 6, text: '6 Months' },
+        { val: 12, text: '12 Months' }
+      ],
+      defaultVal: 6
+    },
+    ton: {
+      label: 'Select TON Top-Up',
+      items: [
+        { val: 10, text: '10 TON' },
+        { val: 25, text: '25 TON' },
+        { val: 100, text: '100 TON' },
+        { val: 500, text: '500 TON' }
+      ],
+      defaultVal: 25
+    }
+  };
+
+  function renderSimPresets() {
+    const cfg = SIM_PRESETS[state.simProduct];
+    const container = $('#simPresets');
+    const lbl = $('#simPresetLabel');
+    if (lbl) lbl.textContent = cfg.label;
+    if (!container) return;
+
+    container.style.gridTemplateColumns = `repeat(${cfg.items.length}, 1fr)`;
+    container.innerHTML = cfg.items
+      .map(
+        (item) =>
+          `<button type="button" class="preset-chip ${item.val === state.simValue ? 'is-active' : ''}" data-preset-val="${item.val}">${item.text}</button>`
+      )
+      .join('');
+
+    $$('.preset-chip', container).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.simValue = Number(btn.dataset.presetVal);
+        $$('.preset-chip', container).forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        renderSimQuote();
+      });
+    });
+    renderSimQuote();
+  }
+
+  function renderSimQuote() {
+    let ton = 0;
+    if (state.simProduct === 'stars') {
+      ton = state.simValue * state.rates.star_ton;
+    } else if (state.simProduct === 'premium') {
+      ton = state.rates.premium_ton[String(state.simValue)] || 2.95;
+    } else {
+      ton = state.simValue;
+    }
+    const fee = state.simSigning === 'MANAGED_RELAY' ? ton * 0.0025 : 0;
+    const totalTon = ton + fee;
+    const usd = totalTon * state.rates.ton_usd;
+    const tonEl = $('#simTonQuote');
+    const usdEl = $('#simUsdEstimate');
+    if (tonEl) tonEl.textContent = `${totalTon.toFixed(4)} TON`;
+    if (usdEl) usdEl.textContent = `≈ $${usd.toFixed(2)}`;
+  }
+
+  $$('[data-sim-product]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $$('[data-sim-product]').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      state.simProduct = btn.dataset.simProduct;
+      state.simValue = SIM_PRESETS[state.simProduct].defaultVal;
+      renderSimPresets();
+    });
+  });
+
+  $('#simSigningToggle')?.addEventListener('click', () => {
+    state.simSigning = state.simSigning === 'LOCAL_W5R1' ? 'MANAGED_RELAY' : 'LOCAL_W5R1';
+    $('#simSigningToggle').textContent =
+      state.simSigning === 'LOCAL_W5R1' ? 'Local W5R1 (0%)' : 'Managed Relay (0.25%)';
+    renderSimQuote();
+  });
+
+  renderSimPresets();
+
   $('#heroDispatchForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('#heroDispatchBtn');
-    const receiptEl = $('#heroReceipt');
     const username = ($('#heroRecipient')?.value || 'durov').trim();
-    const product = $('#heroProduct')?.value || 'stars';
-    const signing = $('#heroSigning')?.value || 'LOCAL_W5R1';
-
-    if (window.FRGMNT_PRISM) window.FRGMNT_PRISM.pulseCleave();
-    if (btn) btn.textContent = 'Signing…';
+    if (btn) btn.textContent = 'Signing & Sending…';
 
     let endpoint = '/api/v2/stars/dispatch';
-    let payload = { recipient: username, quantity: 500, signing_mode: signing };
-    if (product === 'premium') {
+    let payload = { recipient: username, quantity: state.simValue, signing_mode: state.simSigning };
+    if (state.simProduct === 'premium') {
       endpoint = '/api/v2/premium/grant';
-      payload = { recipient: username, months: 6, signing_mode: signing };
-    } else if (product === 'ton') {
+      payload = { recipient: username, months: state.simValue, signing_mode: state.simSigning };
+    } else if (state.simProduct === 'ton') {
       endpoint = '/api/v2/ton/topup';
-      payload = { recipient: username, amount: 25, signing_mode: signing };
+      payload = { recipient: username, amount: state.simValue, signing_mode: state.simSigning };
     }
 
     try {
@@ -191,59 +279,61 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (data.ok && receiptEl) {
-        receiptEl.innerHTML = `
-          <span><span class="receipt-tag">COMPLETED</span> · ${data.recipient.username} (${data.order.quantity} ${data.order.unit})</span>
-          <span>TX ${data.ton_settlement.tx_hash.slice(0, 12)}… · ${data.ton_settlement.finality_ms}ms · FEE ${data.order.protocol_fee_ton} TON</span>
+
+      if (data.ok) {
+        const bubble = $('#heroReceiptBubble');
+        $('#bubbleTime').textContent = 'just now';
+        $('#bubbleMessage').innerHTML = `Delivered <strong>${formatNumber(data.order.quantity)} ${data.order.unit}</strong> to <strong>${data.recipient.username}</strong>`;
+        $('#bubbleTxMeta').innerHTML = `
+          <span>TX ${data.ton_settlement.tx_hash.slice(0, 12)}…</span>
+          <span>${data.ton_settlement.finality_ms}ms</span>
+          <span>Fee: ${data.order.protocol_fee_ton} TON</span>
         `;
-        receiptEl.classList.add('is-visible');
+        bubble?.classList.remove('is-fresh');
+        void bubble?.offsetWidth;
+        bubble?.classList.add('is-fresh');
         loadRecentLedger();
-        showToast(`Dispatched ${data.order.quantity} ${data.order.unit} to ${data.recipient.username}`);
+        showToast(`Delivered ${formatNumber(data.order.quantity)} ${data.order.unit} to ${data.recipient.username}`);
       }
     } catch (err) {
-      showToast('Sandbox dispatch error: ' + err.message);
+      showToast('Sandbox error: ' + err.message);
     } finally {
-      if (btn) btn.textContent = 'Simulate ↗';
+      if (btn) btn.textContent = 'Send via Fragment API';
     }
   });
 
-  // --- 4. MECHANICAL SPECIMEN VAULT (EXPANDING MONOLITH BLADES) ---
-  const blades = $$('.vault-blade');
-  blades.forEach((blade) => {
-    blade.addEventListener('click', (e) => {
-      // Allow clicking interactive controls inside an open blade without collapsing
-      if (blade.classList.contains('is-open')) return;
-      blades.forEach((b) => b.classList.remove('is-open'));
-      blade.classList.add('is-open');
+  // --- 3. CORE API MODULES SPLIT EXPLORER ---
+  $$('.module-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      const target = item.dataset.module;
+      $$('.module-item').forEach((b) => b.classList.remove('is-active'));
+      item.classList.add('is-active');
+      $$('.detail-pane').forEach((p) => p.classList.toggle('is-active', p.dataset.pane === target));
     });
   });
 
-  // Blade 01: Stars calculator
+  // Module Calculators
   const starsRange = $('#calcStarsRange');
   function syncStarsCalc() {
     if (!starsRange) return;
     const qty = Number(starsRange.value);
     const ton = qty * state.rates.star_ton;
-    const relayFee = ton * 0.0025;
     $('#calcStarsQty').textContent = `${formatNumber(qty)} ★`;
     $('#calcStarsTon').textContent = `${ton.toFixed(4)} TON`;
-    $('#calcStarsRelayFee').textContent = `${relayFee.toFixed(4)} TON`;
+    $('#calcStarsRelayFee').textContent = `${(ton * 0.0025).toFixed(4)} TON`;
   }
   starsRange?.addEventListener('input', syncStarsCalc);
   syncStarsCalc();
 
-  // Blade 02: Premium terms
-  $$('#premTierPills .tier-pill').forEach((pill) => {
-    pill.addEventListener('click', (e) => {
-      e.stopPropagation();
-      $$('#premTierPills .tier-pill').forEach((p) => p.classList.remove('is-selected'));
-      pill.classList.add('is-selected');
-      $('#premQuoteVal').textContent = `${pill.dataset.ton} TON`;
-      $('#premUsdRef').textContent = pill.dataset.usd;
+  $$('#premTermGrid .term-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $$('#premTermGrid .term-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      $('#premQuoteVal').textContent = `${btn.dataset.ton} TON`;
+      $('#premUsdRef').textContent = btn.dataset.usd;
     });
   });
 
-  // Blade 03: TON Ads calculator
   const tonRange = $('#calcTonRange');
   function syncTonCalc() {
     if (!tonRange) return;
@@ -254,8 +344,7 @@
   tonRange?.addEventListener('input', syncTonCalc);
   syncTonCalc();
 
-  // Blade 04: Live Username Floor Probe
-  async function runUsernameProbe() {
+  async function runHandleProbe() {
     const q = ($('#probeHandleInput')?.value || 'vault').trim();
     try {
       const { data } = await window.FRGMNT_API.request(`/api/v2/auctions/search?q=${encodeURIComponent(q)}`);
@@ -270,86 +359,30 @@
       // ignore
     }
   }
-  $('#probeHandleBtn')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    runUsernameProbe();
-  });
+  $('#probeHandleBtn')?.addEventListener('click', runHandleProbe);
 
-  // "Load in Workbench" hooks across blades & footer
-  $$('[data-load-wb]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const target = btn.getAttribute('data-load-wb');
-      selectWorkbenchEndpoint(target);
-      $('#workbench')?.scrollIntoView({ behavior: 'smooth' });
+  $$('[data-load-pg]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectEndpoint(btn.dataset.loadPg);
+      $('#playground')?.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
-  // --- 5. LIVE API WORKBENCH & CRYPTOGRAPHIC PIPELINE ---
-  const ENDPOINT_CONFIG = {
-    stars: {
-      method: 'POST',
-      path: '/api/v2/stars/dispatch',
-      qtyLabel: 'Stars Quantity (50–1M)',
-      defaultQty: 1000,
-      defaultRecipient: '@durov',
-      showQty: true,
-      showAsset: true,
-      showSigning: true,
-      showIdem: true
-    },
-    premium: {
-      method: 'POST',
-      path: '/api/v2/premium/grant',
-      qtyLabel: 'Term (3, 6, or 12 Mo)',
-      defaultQty: 6,
-      defaultRecipient: '@durov',
-      showQty: true,
-      showAsset: true,
-      showSigning: true,
-      showIdem: true
-    },
-    ton: {
-      method: 'POST',
-      path: '/api/v2/ton/topup',
-      qtyLabel: 'Amount (TON)',
-      defaultQty: 25,
-      defaultRecipient: '@fragment_ops',
-      showQty: true,
-      showAsset: true,
-      showSigning: true,
-      showIdem: true
-    },
-    resolve: {
-      method: 'POST',
-      path: '/api/v2/recipient/resolve',
-      qtyLabel: 'N/A',
-      defaultQty: 1,
-      defaultRecipient: '@durov',
-      showQty: false,
-      showAsset: false,
-      showSigning: false,
-      showIdem: false
-    },
-    auctions: {
-      method: 'GET',
-      path: '/api/v2/auctions/search',
-      qtyLabel: 'N/A',
-      defaultQty: 1,
-      defaultRecipient: 'vault',
-      showQty: false,
-      showAsset: false,
-      showSigning: false,
-      showIdem: false
-    }
+  // --- 4. LIVE API PLAYGROUND ---
+  const ENDPOINTS = {
+    stars: { method: 'POST', path: '/api/v2/stars/dispatch', qtyLabel: 'Stars Quantity', defaultQty: 1000, defaultRecipient: '@durov', showQty: true, showAsset: true, showSigning: true, showIdem: true },
+    premium: { method: 'POST', path: '/api/v2/premium/grant', qtyLabel: 'Term (3, 6, 12 Mo)', defaultQty: 6, defaultRecipient: '@durov', showQty: true, showAsset: true, showSigning: true, showIdem: true },
+    ton: { method: 'POST', path: '/api/v2/ton/topup', qtyLabel: 'Amount (TON)', defaultQty: 25, defaultRecipient: '@fragment_ops', showQty: true, showAsset: true, showSigning: true, showIdem: true },
+    resolve: { method: 'POST', path: '/api/v2/recipient/resolve', qtyLabel: 'N/A', defaultQty: 1, defaultRecipient: '@durov', showQty: false, showAsset: false, showSigning: false, showIdem: false },
+    auctions: { method: 'GET', path: '/api/v2/auctions/search', qtyLabel: 'N/A', defaultQty: 1, defaultRecipient: 'vault', showQty: false, showAsset: false, showSigning: false, showIdem: false }
   };
 
-  function getWorkbenchPayload() {
+  function getPlaygroundPayload() {
     const ep = state.activeEndpoint;
-    const recipient = ($('#wbRecipient')?.value || '@durov').trim();
-    const quantity = Number($('#wbQuantity')?.value || 500);
-    const asset = $('#wbAsset')?.value || 'TON';
-    const signing = $('#wbSigning')?.value || 'LOCAL_W5R1';
+    const recipient = ($('#pgRecipient')?.value || '@durov').trim();
+    const quantity = Number($('#pgQuantity')?.value || 500);
+    const asset = $('#pgAsset')?.value || 'TON';
+    const signing = $('#pgSigning')?.value || 'LOCAL_W5R1';
 
     if (ep === 'stars') return { recipient, quantity, payment_asset: asset, signing_mode: signing };
     if (ep === 'premium') return { recipient, months: quantity, payment_asset: asset, signing_mode: signing };
@@ -359,124 +392,102 @@
   }
 
   function renderCodeSnippet() {
-    const cfg = ENDPOINT_CONFIG[state.activeEndpoint];
-    const payload = getWorkbenchPayload();
-    const idem = $('#wbIdemKey')?.value || 'ord_2026_88a41f';
-    const baseUrl = window.FRGMNT_API?.isStaticHost ? 'https://api.frgmnt.io' : window.location.origin;
-    const fullUrl = cfg.method === 'GET'
-      ? `${baseUrl}${cfg.path}?q=${encodeURIComponent(payload.q || '')}`
-      : `${baseUrl}${cfg.path}`;
+    const cfg = ENDPOINTS[state.activeEndpoint];
+    const payload = getPlaygroundPayload();
+    const idem = $('#pgIdemKey')?.value || 'ord_2026_91f2a4';
+    const baseUrl = window.FRGMNT_API?.isStaticHost ? 'https://api.fragment-api.io' : window.location.origin;
+    const fullUrl = cfg.method === 'GET' ? `${baseUrl}${cfg.path}?q=${encodeURIComponent(payload.q || '')}` : `${baseUrl}${cfg.path}`;
 
-    let snippet = '';
+    let code = '';
     if (state.activeLang === 'curl') {
-      if (cfg.method === 'GET') {
-        snippet = `curl -X GET "${fullUrl}" \\\n  -H "Authorization: Bearer ${state.apiKey}"`;
-      } else {
-        snippet = `curl -X POST "${fullUrl}" \\\n  -H "Authorization: Bearer ${state.apiKey}" \\\n  -H "Content-Type: application/json" \\\n${cfg.showIdem ? `  -H "Idempotency-Key: ${idem}" \\\n` : ''}  -d '${JSON.stringify(payload)}'`;
-      }
+      code =
+        cfg.method === 'GET'
+          ? `curl -X GET "${fullUrl}" \\\n  -H "Authorization: Bearer ${state.apiKey}"`
+          : `curl -X POST "${fullUrl}" \\\n  -H "Authorization: Bearer ${state.apiKey}" \\\n  -H "Content-Type: application/json" \\\n${cfg.showIdem ? `  -H "Idempotency-Key: ${idem}" \\\n` : ''}  -d '${JSON.stringify(payload)}'`;
     } else if (state.activeLang === 'python') {
-      snippet = `import httpx\n\nasync with httpx.AsyncClient() as client:\n    res = await client.${cfg.method.toLowerCase()}(\n        "${fullUrl}",\n        headers={"Authorization": "Bearer ${state.apiKey}"${cfg.showIdem ? `, "Idempotency-Key": "${idem}"` : ''}},\n${cfg.method === 'POST' ? `        json=${JSON.stringify(payload, null, 8).replace(/\n/g, '\n        ')}\n` : ''}    )\n    print(res.json())`;
+      code = `import httpx\n\nasync with httpx.AsyncClient() as client:\n    res = await client.${cfg.method.toLowerCase()}(\n        "${fullUrl}",\n        headers={"Authorization": "Bearer ${state.apiKey}"${cfg.showIdem ? `, "Idempotency-Key": "${idem}"` : ''}},\n${cfg.method === 'POST' ? `        json=${JSON.stringify(payload)}\n` : ''}    )\n    print(res.json())`;
     } else if (state.activeLang === 'ts') {
-      snippet = `const res = await fetch("${fullUrl}", {\n  method: "${cfg.method}",\n  headers: {\n    "Authorization": "Bearer ${state.apiKey}",\n    "Content-Type": "application/json"${cfg.showIdem ? `,\n    "Idempotency-Key": "${idem}"` : ''}\n  }${cfg.method === 'POST' ? `,\n  body: JSON.stringify(${JSON.stringify(payload)})` : ''}\n});\nconst settlement = await res.json();`;
+      code = `const res = await fetch("${fullUrl}", {\n  method: "${cfg.method}",\n  headers: {\n    "Authorization": "Bearer ${state.apiKey}",\n    "Content-Type": "application/json"${cfg.showIdem ? `,\n    "Idempotency-Key": "${idem}"` : ''}\n  }${cfg.method === 'POST' ? `,\n  body: JSON.stringify(${JSON.stringify(payload)})` : ''}\n});\nconst data = await res.json();`;
     } else {
-      snippet = `req, _ := http.NewRequest("${cfg.method}", "${fullUrl}", payloadBuf)\nreq.Header.Set("Authorization", "Bearer ${state.apiKey}")\nreq.Header.Set("Content-Type", "application/json")\n${cfg.showIdem ? `req.Header.Set("Idempotency-Key", "${idem}")\n` : ''}resp, err := http.DefaultClient.Do(req)`;
+      code = `req, _ := http.NewRequest("${cfg.method}", "${fullUrl}", body)\nreq.Header.Set("Authorization", "Bearer ${state.apiKey}")\nreq.Header.Set("Content-Type", "application/json")\n${cfg.showIdem ? `req.Header.Set("Idempotency-Key", "${idem}")\n` : ''}resp, err := http.DefaultClient.Do(req)`;
     }
 
-    const codeEl = $('#wbCodeSnippet');
-    if (codeEl) codeEl.textContent = snippet;
+    const box = $('#pgCodeSnippet');
+    if (box) box.textContent = code;
   }
 
-  function selectWorkbenchEndpoint(epKey) {
-    if (!ENDPOINT_CONFIG[epKey]) return;
+  function selectEndpoint(epKey) {
+    const cfg = ENDPOINTS[epKey];
+    if (!cfg) return;
     state.activeEndpoint = epKey;
-    const cfg = ENDPOINT_CONFIG[epKey];
+    $$('.pg-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.pgEp === epKey));
 
-    $$('.wb-tab').forEach((tab) => {
-      tab.classList.toggle('is-active', tab.dataset.wbEndpoint === epKey);
-    });
+    $('#pgQuantityLabel').textContent = cfg.qtyLabel;
+    $('#pgQuantity').value = cfg.defaultQty;
+    $('#pgRecipient').value = cfg.defaultRecipient;
 
-    $('#wbQuantityLabel').textContent = cfg.qtyLabel;
-    $('#wbQuantity').value = cfg.defaultQty;
-    $('#wbRecipient').value = cfg.defaultRecipient;
-
-    $('#wbQuantityWrap').style.display = cfg.showQty ? '' : 'none';
-    $('#wbAssetWrap').style.display = cfg.showAsset ? '' : 'none';
-    $('#wbSigningWrap').style.display = cfg.showSigning ? '' : 'none';
-    $('#wbIdemWrap').style.display = cfg.showIdem ? '' : 'none';
-
+    $('#pgQuantityWrap').style.display = cfg.showQty ? '' : 'none';
+    $('#pgAssetWrap').style.display = cfg.showAsset ? '' : 'none';
+    $('#pgSigningWrap').style.display = cfg.showSigning ? '' : 'none';
+    $('#pgIdemWrap').style.display = cfg.showIdem ? '' : 'none';
     renderCodeSnippet();
   }
 
-  $$('.wb-tab').forEach((tab) => {
-    tab.addEventListener('click', () => selectWorkbenchEndpoint(tab.dataset.wbEndpoint));
-  });
-
-  $$('.sdk-lang').forEach((btn) => {
+  $$('.pg-tab').forEach((tab) => tab.addEventListener('click', () => selectEndpoint(tab.dataset.pgEp)));
+  $$('.lang-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      $$('.sdk-lang').forEach((b) => b.classList.remove('is-active'));
+      $$('.lang-btn').forEach((b) => b.classList.remove('is-active'));
       btn.classList.add('is-active');
       state.activeLang = btn.dataset.lang;
       renderCodeSnippet();
     });
   });
 
-  ['#wbRecipient', '#wbQuantity', '#wbAsset', '#wbSigning', '#wbIdemKey'].forEach((sel) => {
+  ['#pgRecipient', '#pgQuantity', '#pgAsset', '#pgSigning', '#pgIdemKey'].forEach((sel) => {
     $(sel)?.addEventListener('input', renderCodeSnippet);
     $(sel)?.addEventListener('change', renderCodeSnippet);
   });
 
-  $('#wbRegenIdem')?.addEventListener('click', () => {
-    const rnd = Math.random().toString(16).slice(2, 10);
-    $('#wbIdemKey').value = `ord_2026_${rnd}`;
+  $('#pgRegenIdem')?.addEventListener('click', () => {
+    $('#pgIdemKey').value = 'ord_2026_' + Math.random().toString(16).slice(2, 10);
     renderCodeSnippet();
-    showToast('Fresh Idempotency-Key generated');
+    showToast('New Idempotency-Key generated');
   });
 
-  $('#copyCodeBtn')?.addEventListener('click', () => {
-    copyToClipboard($('#wbCodeSnippet')?.textContent || '', 'Code snippet copied');
-  });
-
-  $('#copyRespBtn')?.addEventListener('click', () => {
-    copyToClipboard(state.lastResponseJson || '{}', 'Response JSON copied');
-  });
+  $('#copyCodeBtn')?.addEventListener('click', () => copyToClipboard($('#pgCodeSnippet')?.textContent || '', 'Code snippet copied'));
+  $('#copyRespBtn')?.addEventListener('click', () => copyToClipboard(state.lastResponseJson || '{}', 'JSON response copied'));
 
   async function animatePipeline(totalMs) {
-    const nodes = $$('#pipelineSteps .pipe-node');
-    nodes.forEach((n) => {
-      n.classList.remove('is-running', 'is-done');
-      n.querySelector('[data-ms]').textContent = '…';
+    const chips = $$('#pipelineBar .pipe-chip');
+    chips.forEach((c) => {
+      c.classList.remove('is-running', 'is-done');
+      c.querySelector('[data-ms]').textContent = '…';
     });
-
     const weights = [0.12, 0.14, 0.22, 0.38, 0.14];
-    for (let i = 0; i < nodes.length; i++) {
-      nodes[i].classList.add('is-running');
-      await new Promise((r) => setTimeout(r, 95));
-      nodes[i].classList.remove('is-running');
-      nodes[i].classList.add('is-done');
-      const stageMs = Math.max(4, Math.round(totalMs * weights[i]));
-      nodes[i].querySelector('[data-ms]').textContent = `${stageMs} ms`;
+    for (let i = 0; i < chips.length; i++) {
+      chips[i].classList.add('is-running');
+      await new Promise((r) => setTimeout(r, 70));
+      chips[i].classList.remove('is-running');
+      chips[i].classList.add('is-done');
+      chips[i].querySelector('[data-ms]').textContent = `${Math.max(4, Math.round(totalMs * weights[i]))}ms`;
     }
   }
 
-  async function executeWorkbench() {
-    const cfg = ENDPOINT_CONFIG[state.activeEndpoint];
-    const payload = getWorkbenchPayload();
-    const idem = $('#wbIdemKey')?.value || 'ord_2026_88a41f';
-    const url = cfg.method === 'GET'
-      ? `${cfg.path}?q=${encodeURIComponent(payload.q || '')}`
-      : cfg.path;
+  async function executePlayground() {
+    const cfg = ENDPOINTS[state.activeEndpoint];
+    const payload = getPlaygroundPayload();
+    const idem = $('#pgIdemKey')?.value || 'ord_2026_91f2a4';
+    const url = cfg.method === 'GET' ? `${cfg.path}?q=${encodeURIComponent(payload.q || '')}` : cfg.path;
 
-    if (window.FRGMNT_PRISM) window.FRGMNT_PRISM.pulseCleave();
-
+    const statusEl = $('#pgStatusCode');
+    if (statusEl) statusEl.textContent = 'Sending…';
     const start = performance.now();
-    const statusBadge = $('#wbStatusCode');
-    if (statusBadge) statusBadge.textContent = 'EXECUTING…';
 
     try {
       const opts = {
         method: cfg.method,
         headers: {
-          'Authorization': `Bearer ${state.apiKey}`,
+          Authorization: `Bearer ${state.apiKey}`,
           'Content-Type': 'application/json'
         }
       };
@@ -484,33 +495,32 @@
       if (cfg.method === 'POST') opts.body = JSON.stringify(payload);
 
       const { status, data } = await window.FRGMNT_API.request(url, opts);
-      const elapsed = Math.max(12, Math.round(performance.now() - start));
+      const elapsed = Math.max(10, Math.round(performance.now() - start));
 
-      await animatePipeline(data.ton_settlement?.finality_ms || elapsed + 48);
-
+      await animatePipeline(data.ton_settlement?.finality_ms || elapsed + 45);
       state.lastResponseJson = JSON.stringify(data, null, 2);
-      $('#wbResponseOut').innerHTML = syntaxHighlightJson(data);
-      if (statusBadge) statusBadge.textContent = `${status} OK`;
-      $('#wbResponseMs').textContent = `${elapsed}ms RTT`;
+      $('#pgResponseOut').innerHTML = syntaxHighlightJson(data);
+      if (statusEl) statusEl.textContent = `${status} OK`;
+      $('#pgResponseMs').textContent = `${elapsed}ms`;
       loadRecentLedger();
     } catch (err) {
-      if (statusBadge) statusBadge.textContent = 'ERROR';
-      $('#wbResponseOut').textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+      if (statusEl) statusEl.textContent = 'ERROR';
+      $('#pgResponseOut').textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
     }
   }
 
-  $('#wbExecuteBtn')?.addEventListener('click', executeWorkbench);
+  $('#pgExecuteBtn')?.addEventListener('click', executePlayground);
 
   async function loadRecentLedger() {
     try {
       const { data } = await window.FRGMNT_API.request('/api/v2/ledger/recent');
-      const tape = $('#liveLedgerTape');
-      if (data.ok && tape) {
-        tape.innerHTML = data.items
+      const list = $('#liveLedgerTape');
+      if (data.ok && list) {
+        list.innerHTML = data.items
           .slice(0, 6)
           .map(
             (item) =>
-              `<span class="ledger-chip"><strong>${item.recipient}</strong> · ${formatNumber(item.quantity)} ${item.unit} · ${item.ton_amount} TON (${item.signing_mode})</span>`
+              `<span class="ledger-pill"><strong>${item.recipient}</strong> · ${formatNumber(item.quantity)} ${item.unit} · ${item.ton_amount} TON</span>`
           )
           .join('');
       }
@@ -519,59 +529,63 @@
     }
   }
 
-  // Initialize workbench with a live initial call so response pane is rich immediately
-  selectWorkbenchEndpoint('stars');
+  selectEndpoint('stars');
   loadRecentLedger();
-  executeWorkbench();
+  executePlayground();
 
-  // --- 6. ARCHITECTURE CUSTODY MODE COMPARATOR ---
-  const ARCH_MODES = {
+  // --- 5. SECURITY MODE SWITCHER ---
+  const ARCH_DATA = {
     local: {
-      title: 'DATA BOUNDARY // YOUR SEED NEVER CROSSES THE WIRE',
-      step1: 'Holds 24-word seed locally. Signs exact W5R1 BOC payload via open-source SDK.',
-      step2: 'Verifies recipient hash, locks Fragment session quote, broadcasts signed BOC only.',
-      step3: 'Executes atomic settlement & returns verified masterchain tx_hash in ~3.8s.',
-      guarantees: [
-        ['Zero Seed Custody', 'Our servers never receive, log, or cache your TON mnemonic. Only pre-signed Bag-of-Cells (BOC) bytes transit HTTPS.'],
-        ['Idempotency Lock', 'Pass a stable <code>Idempotency-Key</code> per shop order. Network timeouts replay the exact receipt without double-charging.'],
-        ['Reconciliation State', 'Ambiguous chain delays enter <code>reconciliation_required</code> rather than blindly re-issuing funds — protecting your float.'],
-        ['Fernet + HMAC', 'Session cookies are encrypted at rest with rotating AES-128 Fernet envelopes; every webhook carries HMAC-SHA256 verification.']
+      title: 'Data Boundary · Your 24-word seed never leaves your backend',
+      steps: [
+        ['Your Backend Enclave', 'Holds your TON mnemonic locally and signs the exact W5R1 Bag-of-Cells (BOC) payload using our open-source SDK.'],
+        ['Fragment API Router', 'Resolves the Telegram recipient hash, locks the Fragment order quote, and broadcasts only the signed BOC bytes.'],
+        ['TON Mainnet Finality', 'Settles atomically on-chain in ~3.8 seconds and delivers an HMAC-SHA256 verified webhook to your store.']
+      ],
+      cards: [
+        ['Zero Seed Custody', 'Private keys never transit HTTPS or touch our servers. Only deterministic pre-signed W5R1 BOC payloads are relayed.'],
+        ['Idempotent Order Protection', 'Attach a stable <code>Idempotency-Key</code> to every order so retries or timeouts safely replay the original receipt without double-charging.'],
+        ['Safe Reconciliation Guardrails', 'Uncertain network confirmations enter <code>reconciliation_required</code> rather than blindly re-issuing funds from your wallet.'],
+        ['Fernet Encryption & HMAC Webhooks', 'Fragment sessions use rotating AES-128 Fernet encryption at rest; every outbound webhook carries an HMAC-SHA256 signature.']
       ]
     },
     relay: {
-      title: 'TURNKEY BOUNDARY // ZERO KYC & INSTANT LIQUIDITY POOL',
-      step1: 'Your bot dispatches recipient + quantity authenticated by scoped Bearer token.',
-      step2: 'FRGMNT Liquidity Vault quotes live TON/USDT rate & signs from HSM-backed hot pools.',
-      step3: 'Instant delivery on Fragment + HMAC-SHA256 webhook confirmation in ~420ms.',
-      guarantees: [
-        ['No Fragment KYC', 'Launch Telegram Stars & Premium stores in 5 minutes without maintaining verified Fragment sessions or Tonkeeper cookies.'],
-        ['Multi-Asset Funding', 'Fund your liquidity float in native TON, USDT (TON Jetton), or GRAM with automatic rebalancing alerts.'],
-        ['Transparent 0.25% Cap', 'Flat 25 bps relay spread shown explicitly in every JSON receipt — zero hidden spread slippage.'],
-        ['Circuit Breakers', 'Per-key daily spend caps, IP allowlists, and automatic 429 retry-after backoff headers built into the gateway.']
+      title: 'Turnkey Boundary · Zero KYC setup & instant TON/USDT liquidity pools',
+      steps: [
+        ['Your Bot or Mini-App', 'Dispatches recipient username and Stars/Premium quantity authenticated with a scoped Bearer API key.'],
+        ['Managed Liquidity Vault', 'Locks live TON/USDT pricing and signs settlement transactions from HSM-backed liquidity pools in milliseconds.'],
+        ['Instant Fragment Delivery', 'Credits Telegram Stars or Premium immediately and emits an HMAC-SHA256 signed webhook receipt.']
+      ],
+      cards: [
+        ['No Fragment KYC Needed', 'Launch automated Telegram Stars and Premium stores in minutes without maintaining personal Fragment cookies or KYC sessions.'],
+        ['TON, USDT & GRAM Funding', 'Top up your relay float in native TON, TON USDT Jetton, or GRAM with real-time low-balance webhook alerts.'],
+        ['Flat 0.25% Transparent Spread', 'Fixed 25 bps relay fee itemized transparently on every JSON settlement receipt with zero hidden markup.'],
+        ['Rate & Spend Circuit Breakers', 'Configure per-key daily spend limits, IP allowlists, and clean HTTP 429 retry-after headers directly on each token.']
       ]
     }
   };
 
-  $$('[data-arch-mode]').forEach((btn) => {
+  $$('[data-arch]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const m = btn.dataset.archMode;
-      const cfg = ARCH_MODES[m];
-      if (!cfg) return;
-      $$('[data-arch-mode]').forEach((b) => b.classList.remove('is-active'));
+      const d = ARCH_DATA[btn.dataset.arch];
+      if (!d) return;
+      $$('[data-arch]').forEach((b) => b.classList.remove('is-active'));
       btn.classList.add('is-active');
-
-      $('#archSchematicTitle').textContent = cfg.title;
-      $('#archStep1').textContent = cfg.step1;
-      $('#archStep2').textContent = cfg.step2;
-      $('#archStep3').textContent = cfg.step3;
-      $('#archGuarantees').innerHTML = cfg.guarantees
-        .map(([k, v]) => `<li><strong>${k}</strong><span>${v}</span></li>`)
+      $('#archFlowTitle').textContent = d.title;
+      $('#archStep1Title').textContent = d.steps[0][0];
+      $('#archStep1Desc').textContent = d.steps[0][1];
+      $('#archStep2Title').textContent = d.steps[1][0];
+      $('#archStep2Desc').textContent = d.steps[1][1];
+      $('#archStep3Title').textContent = d.steps[2][0];
+      $('#archStep3Desc').textContent = d.steps[2][1];
+      $('#archCardsGrid').innerHTML = d.cards
+        .map(([h, p]) => `<div class="sec-card"><h4>${h}</h4><p>${p}</p></div>`)
         .join('');
     });
   });
 
-  // --- 7. COLLECTIBLE AUCTION TELEMETRY ORDERBOOK & SLIDE-OVER DRAWER ---
-  function buildSparklineSvg(values, w = 96, h = 26) {
+  // --- 6. COLLECTIBLES LIVE MARKET (DESKTOP TABLE + NATIVE MOBILE CARDS) ---
+  function buildSparkline(values, w = 88, h = 26) {
     if (!values || values.length < 2) return '';
     const min = Math.min(...values);
     const max = Math.max(...values);
@@ -583,82 +597,104 @@
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-    return `<svg class="sparkline-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="var(--brass)" stroke-width="1.6" points="${pts}" /></svg>`;
+    return `<svg class="spark-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="#2AABEE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
   }
 
-  let currentAuctions = [];
+  let currentLots = [];
 
-  async function fetchAuctions() {
+  async function fetchMarket() {
     const params = new URLSearchParams({
-      category: state.auctionCategory,
-      q: state.auctionQuery
+      category: state.marketCategory,
+      q: state.marketQuery
     });
     try {
       const { data } = await window.FRGMNT_API.request(`/api/v2/auctions/search?${params.toString()}`);
       if (data.ok) {
-        currentAuctions = data.items;
-        renderAuctionsTable(data.items);
+        currentLots = data.items;
+        renderMarket(data.items);
       }
     } catch {
       // ignore
     }
   }
 
-  function renderAuctionsTable(items) {
-    const tbody = $('#auctionTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = items
-      .map(
-        (item, idx) => `
-      <tr data-auction-idx="${idx}">
-        <td>
-          <span class="ob-handle">${item.handle}</span>
-          <span class="ob-cat">${item.category} · ${item.bids_count} bids</span>
-        </td>
-        <td><span class="ob-status ${item.status.includes('ACTIVE') || item.status.includes('INSTANT') ? 'is-live' : ''}">${item.status}</span></td>
-        <td>
-          <span class="ob-price">${formatNumber(item.current_bid_ton)} TON</span>
-          <span class="ob-usd">≈ $${formatNumber(item.usd_estimate)}</span>
-        </td>
-        <td style="font-family:var(--font-mono); color:var(--ink-secondary);">${item.min_step_ton ? `+${formatNumber(item.min_step_ton)} TON` : 'FIXED OTC'}</td>
-        <td>${buildSparklineSvg(item.history)}</td>
-        <td style="font-family:var(--font-mono); font-weight:600; color:var(--brass);">${item.rarity_score}</td>
-        <td style="font-family:var(--font-mono); font-size:0.8rem;">${formatDuration(item.ends_in_sec)}</td>
-      </tr>`
-      )
-      .join('');
+  function renderMarket(items) {
+    const tbody = $('#marketTableBody');
+    const mobileList = $('#marketMobileList');
 
-    $$('#auctionTableBody tr').forEach((row) => {
-      row.addEventListener('click', () => {
-        const item = currentAuctions[Number(row.dataset.auctionIdx)];
-        if (item) openSpecimenDrawer(item);
+    if (tbody) {
+      tbody.innerHTML = items
+        .map(
+          (item, idx) => `
+        <tr data-lot-idx="${idx}">
+          <td>
+            <span class="lot-title">${item.handle}</span>
+            <span class="lot-sub">${item.category} · ${item.bids_count} bids</span>
+          </td>
+          <td><span class="lot-status ${item.status.includes('ACTIVE') || item.status.includes('INSTANT') ? 'is-live' : ''}">${item.status}</span></td>
+          <td>
+            <span class="lot-ton">${formatNumber(item.current_bid_ton)} TON</span>
+            <span class="lot-usd">≈ $${formatNumber(item.usd_estimate)}</span>
+          </td>
+          <td style="font-family:var(--font-mono); font-size:0.84rem; color:var(--text-secondary);">${item.min_step_ton ? `+${formatNumber(item.min_step_ton)} TON` : 'OTC Fixed'}</td>
+          <td>${buildSparkline(item.history)}</td>
+          <td style="font-family:var(--font-mono); font-weight:700; color:var(--tg-blue-mid);">${item.rarity_score}</td>
+          <td style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-secondary);">${formatDuration(item.ends_in_sec)}</td>
+        </tr>`
+        )
+        .join('');
+
+      $$('tr', tbody).forEach((row) => {
+        row.addEventListener('click', () => openLotDrawer(currentLots[Number(row.dataset.lotIdx)]));
       });
-    });
+    }
+
+    if (mobileList) {
+      mobileList.innerHTML = items
+        .map(
+          (item, idx) => `
+        <div class="mobile-lot-card" data-lot-idx="${idx}">
+          <div style="min-width:0;">
+            <span class="lot-title">${item.handle}</span>
+            <span class="lot-sub">${item.status} · ${formatDuration(item.ends_in_sec)}</span>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <span class="lot-ton">${formatNumber(item.current_bid_ton)} TON</span>
+            <span class="lot-usd">≈ $${formatNumber(item.usd_estimate)}</span>
+          </div>
+        </div>`
+        )
+        .join('');
+
+      $$('.mobile-lot-card', mobileList).forEach((card) => {
+        card.addEventListener('click', () => openLotDrawer(currentLots[Number(card.dataset.lotIdx)]));
+      });
+    }
   }
 
-  $$('.filter-tab').forEach((btn) => {
+  $$('.filter-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      $$('.filter-tab').forEach((b) => b.classList.remove('is-active'));
+      $$('.filter-pill').forEach((b) => b.classList.remove('is-active'));
       btn.classList.add('is-active');
-      state.auctionCategory = btn.dataset.cat;
-      fetchAuctions();
+      state.marketCategory = btn.dataset.cat;
+      fetchMarket();
     });
   });
 
-  let searchDebounce = null;
-  $('#auctionSearchInput')?.addEventListener('input', (e) => {
-    state.auctionQuery = e.target.value;
-    clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(fetchAuctions, 220);
+  let searchTimer = null;
+  $('#marketSearchInput')?.addEventListener('input', (e) => {
+    state.marketQuery = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(fetchMarket, 200);
   });
 
-  function openSpecimenDrawer(item) {
-    const drawer = $('#specimenDrawer');
+  function openLotDrawer(item) {
+    if (!item) return;
+    const drawer = $('#lotDrawer');
     const body = $('#drawerBody');
     const backdrop = $('#overlayBackdrop');
-    if (!drawer || !body) return;
 
-    const wssSnippet = JSON.stringify(
+    const wssPayload = JSON.stringify(
       {
         op: 'subscribe',
         channel: `auctions.${item.category}`,
@@ -671,69 +707,70 @@
 
     body.innerHTML = `
       <div>
-        <div style="font-family:var(--font-mono); font-size:0.7rem; letter-spacing:0.12em; color:var(--brass); text-transform:uppercase; margin-bottom:6px;">
-          ${item.category} // ${item.status}
-        </div>
-        <h3 style="margin:0 0 8px; font-family:var(--font-display); font-size:2.1rem; letter-spacing:-0.03em;">${item.handle}</h3>
-        <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-muted);">
-          CUSTODIAN: <strong style="color:var(--ink);">${item.owner_address}</strong> · RARITY ${item.rarity_score}/100
-        </div>
+        <span class="lot-status is-live" style="margin-bottom:8px;">${item.status}</span>
+        <h3 style="margin:6px 0 4px; font-family:var(--font-display); font-size:1.65rem;">${item.handle}</h3>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Custodian <strong style="color:var(--text-primary); font-family:var(--font-mono);">${item.owner_address}</strong> · Rarity ${item.rarity_score}/100</div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); padding:18px 0;">
+      <div class="calc-card" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
         <div>
-          <div class="inst-stat-label">CURRENT FLOOR / BID</div>
-          <div style="font-family:var(--font-mono); font-size:1.35rem; font-weight:700;">${formatNumber(item.current_bid_ton)} TON</div>
-          <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-muted);">≈ $${formatNumber(item.usd_estimate)} USD</div>
+          <div class="calc-stat-k">Current Bid / Floor</div>
+          <div class="calc-stat-v" style="font-size:1.15rem;">${formatNumber(item.current_bid_ton)} TON</div>
+          <div class="lot-usd">≈ $${formatNumber(item.usd_estimate)} USD</div>
         </div>
         <div>
-          <div class="inst-stat-label">REMAINING WINDOW</div>
-          <div style="font-family:var(--font-mono); font-size:1.25rem; font-weight:600; color:var(--ruby);">${formatDuration(item.ends_in_sec)}</div>
-          <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-muted);">${item.bids_count} on-chain bids</div>
+          <div class="calc-stat-k">Time Remaining</div>
+          <div class="calc-stat-v is-blue" style="font-size:1.05rem;">${formatDuration(item.ends_in_sec)}</div>
+          <div class="lot-usd">${item.bids_count} bids recorded</div>
         </div>
       </div>
 
       <div>
-        <div class="inst-stat-label" style="margin-bottom:10px;">7-STEP BID TRAJECTORY (TON)</div>
-        <div style="border:1px solid var(--hairline-strong); padding:18px; background:var(--bg);">
-          ${buildSparklineSvg(item.history, 380, 90).replace('class="sparkline-svg"', 'style="width:100%;height:90px;display:block;"')}
+        <div class="calc-label" style="margin-bottom:8px;">Bid Velocity Trend (TON)</div>
+        <div class="calc-card" style="padding:14px;">
+          ${buildSparkline(item.history, 360, 84).replace('class="spark-svg"', 'style="width:100%;height:84px;display:block;"')}
         </div>
       </div>
 
       <div>
-        <div class="inst-stat-label" style="margin-bottom:8px;">WEBSOCKET WATCHER PAYLOAD</div>
-        <pre class="code-plate" style="max-height:180px;">${wssSnippet}</pre>
+        <div class="calc-label" style="margin-bottom:8px;">WebSocket Watcher Subscription</div>
+        <pre class="code-box">${wssPayload}</pre>
       </div>
 
-      <button type="button" class="dispatch-submit" id="drawerCopyWss" style="padding:14px 18px; width:100%;">
-        Copy WebSocket Subscription ↗
+      <button type="button" class="btn btn-primary" id="drawerCopyBtn" style="width:100%; min-height:44px;">
+        Copy WebSocket Payload
       </button>
     `;
 
-    $('#drawerCopyWss')?.addEventListener('click', () => {
-      copyToClipboard(wssSnippet, `WebSocket watcher for ${item.handle} copied`);
+    $('#drawerCopyBtn')?.addEventListener('click', () => {
+      copyToClipboard(wssPayload, `WebSocket watcher for ${item.handle} copied`);
     });
 
-    drawer.classList.add('is-open');
-    drawer.setAttribute('aria-hidden', 'false');
+    drawer?.classList.add('is-open');
+    drawer?.setAttribute('aria-hidden', 'false');
     backdrop?.classList.add('is-open');
   }
 
-  function closeOverlays() {
-    $('#specimenDrawer')?.classList.remove('is-open');
-    $('#specimenDrawer')?.setAttribute('aria-hidden', 'true');
-    $('#cmdModal')?.classList.remove('is-open');
+  function closeDrawer() {
+    $('#lotDrawer')?.classList.remove('is-open');
+    $('#lotDrawer')?.setAttribute('aria-hidden', 'true');
     $('#overlayBackdrop')?.classList.remove('is-open');
   }
 
-  $('#drawerCloseBtn')?.addEventListener('click', closeOverlays);
-  $('#overlayBackdrop')?.addEventListener('click', closeOverlays);
+  $('#drawerCloseBtn')?.addEventListener('click', closeDrawer);
+  $('#overlayBackdrop')?.addEventListener('click', closeDrawer);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeDrawer();
+      closeMobileMenu();
+    }
+  });
 
-  fetchAuctions();
+  fetchMarket();
 
-  // --- 8. FEE LEDGER VOLUME ARCHITECT & LIVE API KEY FOUNDRY ---
+  // --- 7. PRICING VOLUME SLIDER & API KEY GENERATOR ---
   const volSlider = $('#volSlider');
-  function syncVolumeArchitect() {
+  function syncVolume() {
     if (!volSlider) return;
     const stars = Number(volSlider.value);
     const usd = stars * state.rates.star_usd;
@@ -741,16 +778,16 @@
     $('#volStarsDisplay').innerHTML = `${formatNumber(stars)} <span>★ / mo</span>`;
     $('#volUsdDisplay').textContent = `$${formatNumber(Math.round(usd))} / mo`;
     $('#feeRelayMonthly').textContent = `$${relayFee.toFixed(2)} / mo`;
-    $('#feeRpsTier').textContent = stars >= 2000000 ? '1,200 RPS DEDICATED' : '300 → 1,200 RPS';
+    $('#feeRpsTier').textContent = stars >= 2000000 ? '1,200 RPS Dedicated' : '300 → 1,200 RPS';
   }
-  volSlider?.addEventListener('input', syncVolumeArchitect);
-  syncVolumeArchitect();
+  volSlider?.addEventListener('input', syncVolume);
+  syncVolume();
 
   $('#mintKeyBtn')?.addEventListener('click', async () => {
-    const label = ($('#mintLabelInput')?.value || 'Production Stars Bot').trim();
-    const scopes = $$('#mintPanel .scope-chip input:checked').map((i) => i.value);
+    const label = ($('#mintLabelInput')?.value || 'Telegram Stars Store Bot').trim();
+    const scopes = $$('#keyGenerator .scope-item input:checked').map((i) => i.value);
     const btn = $('#mintKeyBtn');
-    btn.textContent = 'Minting Credential…';
+    btn.textContent = 'Generating Key…';
 
     try {
       const { data } = await window.FRGMNT_API.request('/api/v2/keys/mint', {
@@ -763,76 +800,18 @@
         $('#mintedKeyValue').textContent = data.api_key;
         $('#mintedKeyMeta').textContent = `${data.key_id} · ${data.fingerprint} · ${data.rate_limit_rps} req/s`;
         $('#mintedKeyOutput').classList.add('is-visible');
-        $('#wbAuthBadge').textContent = `AUTH: ${data.key_id.toUpperCase()}`;
+        $('#pgAuthBadge').textContent = data.key_id.toUpperCase();
         renderCodeSnippet();
-        showToast('Live sandbox API key minted & injected into Workbench');
+        showToast('Sandbox API key generated & synced to Playground');
       }
     } catch (err) {
-      showToast('Mint error: ' + err.message);
+      showToast('Key generation error: ' + err.message);
     } finally {
-      btn.textContent = 'Mint Live API Key ↗';
+      btn.textContent = 'Generate Live API Key';
     }
   });
 
   $('#copyMintedKeyBtn')?.addEventListener('click', () => {
     copyToClipboard($('#mintedKeyValue')?.textContent || '', 'API Key copied');
-  });
-
-  // --- 9. ⌘K COMMAND PALETTE ---
-  const COMMANDS = [
-    { label: 'Execute POST /api/v2/stars/dispatch', hint: 'WORKBENCH', action: () => { selectWorkbenchEndpoint('stars'); $('#workbench').scrollIntoView({ behavior: 'smooth' }); } },
-    { label: 'Execute POST /api/v2/premium/grant', hint: 'WORKBENCH', action: () => { selectWorkbenchEndpoint('premium'); $('#workbench').scrollIntoView({ behavior: 'smooth' }); } },
-    { label: 'Execute POST /api/v2/ton/topup', hint: 'WORKBENCH', action: () => { selectWorkbenchEndpoint('ton'); $('#workbench').scrollIntoView({ behavior: 'smooth' }); } },
-    { label: 'Switch Studio Lighting (Alabaster ⇄ Basalt)', hint: 'THEME', action: toggleTheme },
-    { label: 'Trigger 3D Crystal Facet Cleave', hint: 'VISUAL', action: () => { window.FRGMNT_PRISM?.pulseCleave(); $('#hero').scrollIntoView({ behavior: 'smooth' }); } },
-    { label: 'Mint New Scoped Sandbox API Key', hint: 'FOUNDRY', action: () => { $('#mintPanel').scrollIntoView({ behavior: 'smooth' }); $('#mintKeyBtn').click(); } },
-    { label: 'Inspect Collectible Auction Orderbook', hint: 'TELEMETRY', action: () => { $('#auctions').scrollIntoView({ behavior: 'smooth' }); } },
-    { label: 'Inspect Zero-Custody W5R1 Architecture', hint: 'SECURITY', action: () => { $('#architecture').scrollIntoView({ behavior: 'smooth' }); } }
-  ];
-
-  function renderCommands(filter = '') {
-    const list = $('#cmdList');
-    if (!list) return;
-    const q = filter.trim().toLowerCase();
-    const matched = COMMANDS.filter(
-      (c) => !q || c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
-    );
-    list.innerHTML = matched
-      .map(
-        (c, i) =>
-          `<li class="cmd-item" data-cmd-idx="${i}"><span>${c.label}</span><span>${c.hint}</span></li>`
-      )
-      .join('');
-    $$('.cmd-item', list).forEach((el, idx) => {
-      el.addEventListener('click', () => {
-        closeOverlays();
-        matched[idx].action();
-      });
-    });
-  }
-
-  function openCmdPalette() {
-    closeOverlays();
-    $('#cmdModal')?.classList.add('is-open');
-    $('#overlayBackdrop')?.classList.add('is-open');
-    const inp = $('#cmdInput');
-    if (inp) {
-      inp.value = '';
-      renderCommands('');
-      setTimeout(() => inp.focus(), 40);
-    }
-  }
-
-  $('#cmdPaletteBtn')?.addEventListener('click', openCmdPalette);
-  $('#cmdInput')?.addEventListener('input', (e) => renderCommands(e.target.value));
-
-  window.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if ($('#cmdModal')?.classList.contains('is-open')) closeOverlays();
-      else openCmdPalette();
-    } else if (e.key === 'Escape') {
-      closeOverlays();
-    }
   });
 })();

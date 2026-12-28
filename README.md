@@ -1,16 +1,12 @@
-# FRGMNT° — Programmatic Fragment.com Execution & Telemetry Protocol
+# Fragment API — Telegram-Native Settlement Platform
 
-A bespoke, Swiss Haute Horlogerie × Architectural Mineralogy web platform for programmatic Fragment.com operations on TON Mainnet.
+A clean, fast, 100% responsive Fragment.com API platform designed in Telegram's authentic **Blue · Silver · White** visual language (with optional Telegram Night theme).
 
-## Live Platform Features
-- **Dual Architectural Lighting**: Instant toggle between daylight **Alabaster Atelier** and dark **Basalt Foundry**.
-- **Interactive 3D Ray-Faceted Crystal**: Custom 3D solid-geometry canvas (`Solid`, `Wireframe`, `Cleave` modes) with drag inertia, azimuth horology dial, and live API fracture response.
-- **Mechanical Specimen Vault**: 5 expanding monolith blades covering Telegram Stars, Telegram Premium, TON Top-Up & Ads, Collectible Usernames, and Anonymous `+888` Numbers.
-- **Live 3-Stage API Workbench**: Multi-language SDK snippet generator (`cURL`, `Python`, `TypeScript`, `Go`), 5-stage cryptographic pipeline visualizer, deterministic W5R1 BOC hashes, and real-time settlement ledger tape.
-- **Zero-Custody Architecture & Collectible Telemetry**: Local W5R1 vs Managed Relay comparator, live orderbook with SVG bid sparklines, slide-over specimen dossier drawer, volume fee architect, scoped API key foundry, and `⌘K` Command Palette.
+## Highlights
+- **Authentic Telegram Design System**: Crisp white surfaces, cool silver frames, Telegram Blue (`#2AABEE`) controls, verified badges, and `✓✓` chat delivery bubbles.
+- **Interactive Telegram Dispatch Simulator**: Test live Telegram Stars, Premium, and TON dispatches right in the Hero with instant TON/USD conversion and delivery bubbles.
+- **Core API Modules & Live Playground**: Interactive calculators for Stars, Premium terms, TON top-ups, and collectible username lookups, plus a two-pane API Playground with cURL/Python/TypeScript/Go snippets and 5-stage pipeline telemetry.
+- **Responsive Mobile-First Craft**: Zero heavy canvas loops, 60fps CSS transitions, native mobile slide-down navigation, mobile card list for collectibles, and bottom-sheet drawer.
 
-## Running Locally
-```bash
-npm start
-# Open http://localhost:3456
-```
+## Live Demo
+https://thesebow.github.io/frgmnt-platform/
